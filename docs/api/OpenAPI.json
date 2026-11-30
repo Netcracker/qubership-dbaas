@@ -26,6 +26,7 @@
         }
       },
       "AdditionalRoles": {
+        "description": "V3 Additional roles model for sending registration to DBaaS",
         "type": "object",
         "required": [
           "id",
@@ -33,12 +34,11 @@
           "connectionProperties",
           "resources"
         ],
-        "description": "V3 Additional roles model for sending registration to DBaaS",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
-            "type": "string",
-            "description": "Logical database Id"
+            "description": "Logical database Id",
+            "type": "string"
           },
           "dbName": {
             "type": "string",
@@ -62,11 +62,11 @@
         }
       },
       "ApiVersion": {
+        "description": "The adapter API version",
         "type": "object",
         "required": [
           "specs"
         ],
-        "description": "The adapter API version",
         "properties": {
           "specs": {
             "type": "array",
@@ -109,6 +109,7 @@
         }
       },
       "BackupDatabaseResponse": {
+        "description": "Logical database backup details",
         "type": "object",
         "required": [
           "id",
@@ -116,25 +117,29 @@
           "status",
           "path"
         ],
-        "description": "Logical database backup details",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
+            "description": "Identifier of the backup database",
             "type": "string",
             "examples": [
               "550e8400-e29b-41d4-a716-446655440000"
-            ],
-            "description": "Identifier of the backup database"
+            ]
           },
           "name": {
             "type": "string",
+            "description": "Name of the database",
             "examples": [
               "mydb"
-            ],
-            "description": "Name of the database"
+            ]
           },
           "classifiers": {
             "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "List of database classifiers. Each classifier is a sorted map of attributes.",
             "examples": [
               [
                 {
@@ -143,25 +148,24 @@
                   "scope": "service"
                 }
               ]
-            ],
-            "items": {
-              "type": "object",
-              "additionalProperties": {}
-            },
-            "description": "List of database classifiers. Each classifier is a sorted map of attributes."
+            ]
           },
           "settings": {
             "type": "object",
+            "additionalProperties": {},
+            "description": "Database settings as a key-value map",
             "examples": [
               {
                 "key": "value"
               }
-            ],
-            "additionalProperties": {},
-            "description": "Database settings as a key-value map"
+            ]
           },
           "users": {
             "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            },
+            "description": "List of database users",
             "examples": [
               [
                 {
@@ -169,18 +173,14 @@
                   "role": "admin"
                 }
               ]
-            ],
-            "items": {
-              "$ref": "#/components/schemas/User"
-            },
-            "description": "List of database users"
+            ]
           },
           "configurational": {
             "type": "boolean",
+            "description": "Indicates the type of the database",
             "examples": [
               true
-            ],
-            "description": "Indicates the type of the database"
+            ]
           },
           "status": {
             "type": [
@@ -199,75 +199,80 @@
           "size": {
             "type": "integer",
             "format": "int64",
+            "description": "Size of the backup",
             "examples": [
               12256
-            ],
-            "description": "Size of the backup"
+            ]
           },
           "duration": {
             "type": "integer",
             "format": "int64",
+            "description": "Duration of the backup operation",
             "examples": [
               12000
-            ],
-            "description": "Duration of the backup operation"
+            ]
           },
           "path": {
             "type": "string",
+            "description": "Path to the backup file in the storage",
             "examples": [
               "/backups/mydb-2025-11-13.bak"
-            ],
-            "description": "Path to the backup file in the storage"
+            ]
           },
           "errorMessage": {
             "type": "string",
+            "description": "Error message if the backup failed",
             "examples": [
               "Backup Not Found"
-            ],
-            "description": "Error message if the backup failed"
+            ]
           },
           "creationTime": {
             "$ref": "#/components/schemas/Instant",
+            "description": "Timestamp when the backup was created",
             "type": "string",
             "examples": [
               "2025-11-13T12:34:56Z"
-            ],
-            "description": "Timestamp when the backup was created"
+            ]
           }
         }
       },
       "BackupExternalDatabaseResponse": {
+        "description": "External database details",
         "type": "object",
         "required": [
           "id",
           "name"
         ],
-        "description": "External database details",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
+            "description": "Identifier of the external backup database",
             "type": "string",
             "examples": [
               "550e8400-e29b-41d4-a716-446655440000"
-            ],
-            "description": "Identifier of the external backup database"
+            ]
           },
           "name": {
             "type": "string",
+            "description": "Name of the external database",
             "examples": [
               "mydb"
-            ],
-            "description": "Name of the external database"
+            ]
           },
           "type": {
             "type": "string",
+            "description": "Type of the database",
             "examples": [
               "postgresql"
-            ],
-            "description": "Type of the database"
+            ]
           },
           "classifiers": {
             "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "List of database classifiers. Each classifier is a sorted map of attributes.",
             "examples": [
               [
                 {
@@ -276,16 +281,12 @@
                   "scope": "service"
                 }
               ]
-            ],
-            "items": {
-              "type": "object",
-              "additionalProperties": {}
-            },
-            "description": "List of database classifiers. Each classifier is a sorted map of attributes."
+            ]
           }
         }
       },
       "BackupRequest": {
+        "description": "Request to create a database backup",
         "type": "object",
         "required": [
           "backupName",
@@ -295,35 +296,34 @@
           "externalDatabaseStrategy",
           "ignoreNotBackupableDatabases"
         ],
-        "description": "Request to create a database backup",
         "properties": {
           "backupName": {
             "type": "string",
+            "description": "Unique name of the backup",
             "examples": [
               "before-prod-update-20251013T1345-G5s8"
             ],
-            "pattern": "\\S",
-            "description": "Unique name of the backup"
+            "pattern": "\\S"
           },
           "storageName": {
             "type": "string",
+            "description": "Name of the storage backend containing the backup",
             "examples": [
               "s3-backend"
             ],
-            "pattern": "\\S",
-            "description": "Name of the storage backend containing the backup"
+            "pattern": "\\S"
           },
           "blobPath": {
             "type": "string",
+            "description": "Path in the storage where backup will be stored",
             "examples": [
               "/backups/before-prod-update-20251013T1345-G5s8/logical/dbaas/"
             ],
-            "pattern": "\\S",
-            "description": "Path in the storage where backup will be stored"
+            "pattern": "\\S"
           },
           "filterCriteria": {
-            "type": "object",
             "description": "Filter criteria",
+            "type": "object",
             "properties": {
               "include": {
                 "type": "array",
@@ -351,23 +351,24 @@
               "SKIP",
               "INCLUDE"
             ],
+            "description": "How to handle external databases during backup",
             "examples": [
               "FAIL"
             ],
-            "description": "How to handle external databases during backup",
             "default": "FAIL"
           },
           "ignoreNotBackupableDatabases": {
             "type": "boolean",
+            "description": "Whether non-backupable databases should be ignored during backup",
             "examples": [
               false
             ],
-            "description": "Whether non-backupable databases should be ignored during backup",
             "default": false
           }
         }
       },
       "BackupResponse": {
+        "description": "Response containing backup operation details",
         "type": "object",
         "required": [
           "backupName",
@@ -380,31 +381,30 @@
           "completed",
           "size"
         ],
-        "description": "Response containing backup operation details",
         "properties": {
           "backupName": {
             "type": "string",
+            "description": "Unique name of the backup",
             "examples": [
               "before-prod-update-20251013T1345-G5s8"
             ],
-            "pattern": "\\S",
-            "description": "Unique name of the backup"
+            "pattern": "\\S"
           },
           "storageName": {
             "type": "string",
+            "description": "Name of the storage backend containing the backup",
             "examples": [
               "s3-backend"
             ],
-            "pattern": "\\S",
-            "description": "Name of the storage backend containing the backup"
+            "pattern": "\\S"
           },
           "blobPath": {
             "type": "string",
+            "description": "Path to the backup file in the storage",
             "examples": [
               "/backups"
             ],
-            "pattern": "\\S",
-            "description": "Path to the backup file in the storage"
+            "pattern": "\\S"
           },
           "externalDatabaseStrategy": {
             "type": [
@@ -416,21 +416,21 @@
               "SKIP",
               "INCLUDE"
             ],
+            "description": "How to handle external databases during backup",
             "examples": [
               "FAIL"
-            ],
-            "description": "How to handle external databases during backup"
+            ]
           },
           "ignoreNotBackupableDatabases": {
             "type": "boolean",
+            "description": "Whether non-backupable databases were ignored during backup",
             "examples": [
               false
-            ],
-            "description": "Whether non-backupable databases were ignored during backup"
+            ]
           },
           "filterCriteria": {
-            "type": "object",
             "description": "Filter criteria",
+            "type": "object",
             "properties": {
               "include": {
                 "type": "array",
@@ -466,56 +466,56 @@
           "total": {
             "type": "integer",
             "format": "int32",
+            "description": "Total number of databases being backed up",
             "examples": [
               5
-            ],
-            "description": "Total number of databases being backed up"
+            ]
           },
           "completed": {
             "type": "integer",
             "format": "int32",
+            "description": "Number of databases successfully backed up",
             "examples": [
               3
-            ],
-            "description": "Number of databases successfully backed up"
+            ]
           },
           "size": {
             "type": "integer",
             "format": "int64",
+            "description": "Total size of the backup in bytes",
             "examples": [
               1073741824
-            ],
-            "description": "Total size of the backup in bytes"
+            ]
           },
           "errorMessage": {
             "type": "string",
+            "description": "Error details if the backup failed",
             "examples": [
               "Failed to connect to database"
-            ],
-            "description": "Error details if the backup failed"
+            ]
           },
           "logicalBackups": {
+            "description": "List of logical backups",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LogicalBackupResponse"
-            },
-            "description": "List of logical backups"
+            }
           },
           "externalDatabases": {
+            "description": "List of external databases",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BackupExternalDatabaseResponse"
-            },
-            "description": "List of external databases"
+            }
           }
         }
       },
       "BackupStatusResponse": {
+        "description": "Current status of a backup operation",
         "type": "object",
         "required": [
           "status"
         ],
-        "description": "Current status of a backup operation",
         "properties": {
           "status": {
             "type": [
@@ -535,33 +535,33 @@
           "total": {
             "type": "integer",
             "format": "int32",
+            "description": "Total number of databases being backed up",
             "examples": [
               5
-            ],
-            "description": "Total number of databases being backed up"
+            ]
           },
           "completed": {
             "type": "integer",
             "format": "int32",
+            "description": "Number of databases successfully backed up",
             "examples": [
               3
-            ],
-            "description": "Number of databases successfully backed up"
+            ]
           },
           "size": {
             "type": "integer",
             "format": "int64",
+            "description": "Total size of the backup in bytes",
             "examples": [
               1073741824
-            ],
-            "description": "Total size of the backup in bytes"
+            ]
           },
           "errorMessage": {
             "type": "string",
+            "description": "Error details if the backup failed",
             "examples": [
               "Failed to connect to database"
-            ],
-            "description": "Error details if the backup failed"
+            ]
           }
         }
       },
@@ -588,8 +588,8 @@
         }
       },
       "ChangedDatabaseResponse": {
-        "type": "object",
         "description": "A database whose credentials changed (password rotation or restore). Carries only the identity needed to locate the consumer; connection properties are fetched separately.",
+        "type": "object",
         "properties": {
           "id": {
             "type": "string",
@@ -610,19 +610,19 @@
           },
           "lastRotatedAt": {
             "$ref": "#/components/schemas/OffsetDateTime",
-            "type": "string",
-            "description": "Timestamp of the credential change; also serves as the poll cursor."
+            "description": "Timestamp of the credential change; also serves as the poll cursor.",
+            "type": "string"
           }
         }
       },
       "ChangedDatabasesCursor": {
-        "type": "object",
         "description": "Keyset cursor (lastRotatedAt, id) for the changed-databases feed. Seed the poll cursor from the high-water mark on the first (since-less) call; thereafter advance the cursor from the returned items.",
+        "type": "object",
         "properties": {
           "lastRotatedAt": {
             "$ref": "#/components/schemas/OffsetDateTime",
-            "type": "string",
-            "description": "lastRotatedAt component of the cursor."
+            "description": "lastRotatedAt component of the cursor.",
+            "type": "string"
           },
           "id": {
             "type": "string",
@@ -631,8 +631,8 @@
         }
       },
       "ChangedDatabasesResponse": {
-        "type": "object",
         "description": "Page of databases whose credentials changed since the requested keyset cursor, plus the current high-water mark used to seed the cursor.",
+        "type": "object",
         "properties": {
           "items": {
             "type": "array",
@@ -643,18 +643,18 @@
           },
           "highWaterMark": {
             "$ref": "#/components/schemas/ChangedDatabasesCursor",
-            "type": "object",
-            "description": "Latest (lastRotatedAt, id) currently known across all databases. Use it only to SEED the cursor on the first (since-less) call; null when nothing has rotated yet."
+            "description": "Latest (lastRotatedAt, id) currently known across all databases. Use it only to SEED the cursor on the first (since-less) call; null when nothing has rotated yet.",
+            "type": "object"
           }
         }
       },
       "ClassifierDetailsResponse": {
+        "description": "Classifier details used during restore operation",
         "type": "object",
         "required": [
           "type",
           "classifier"
         ],
-        "description": "Classifier details used during restore operation",
         "properties": {
           "type": {
             "type": [
@@ -673,37 +673,37 @@
               "string",
               "null"
             ],
+            "description": "Name of the existing database previously associated with this classifier, used when the classifier replaces or transiently replaces another database during restore",
             "examples": [
               "dbaas_12345"
-            ],
-            "description": "Name of the existing database previously associated with this classifier, used when the classifier replaces or transiently replaces another database during restore"
+            ]
           },
           "classifier": {
             "type": "object",
+            "additionalProperties": {},
+            "description": "Final classifier used to create a database in the target environment.",
             "examples": [
               {
                 "namespace": "namespace",
                 "microserviceName": "microserviceName",
                 "scope": "service"
               }
-            ],
-            "additionalProperties": {},
-            "description": "Final classifier used to create a database in the target environment."
+            ]
           },
           "classifierBeforeMapper": {
             "type": [
               "object",
               "null"
             ],
+            "additionalProperties": {},
+            "description": "Original (pre-mapping) classifier from backup database preserved to track how mapping changed the classifier during restore",
             "examples": [
               {
                 "namespace": "namespace",
                 "microserviceName": "microserviceName",
                 "scope": "service"
               }
-            ],
-            "additionalProperties": {},
-            "description": "Original (pre-mapping) classifier from backup database preserved to track how mapping changed the classifier during restore"
+            ]
           }
         }
       },
@@ -808,21 +808,11 @@
       },
       "Database": {
         "type": "object",
-        "required": [
-          "oldClassifier",
-          "classifier",
-          "connectionProperties",
-          "namespace",
-          "type",
-          "adapterId",
-          "name",
-          "resources"
-        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
-            "type": "string",
-            "description": "A unique identifier of the document in the database. This field may not be used when searching by classifier for security purpose. In appears in response when Create database API is executed."
+            "description": "A unique identifier of the document in the database. This field may not be used when searching by classifier for security purpose. In appears in response when Create database API is executed.",
+            "type": "string"
           },
           "oldClassifier": {
             "type": "object",
@@ -831,9 +821,9 @@
           },
           "classifier": {
             "type": "object",
-            "deprecated": true,
             "additionalProperties": {},
-            "description": "Classifier describes the purpose of the database and distinguishes this database from other database in the same namespase. It contains such keys as dbClassifier, scope, microserviceName, namespace. Setting keys depends on the database type."
+            "description": "Classifier describes the purpose of the database and distinguishes this database from other database in the same namespase. It contains such keys as dbClassifier, scope, microserviceName, namespace. Setting keys depends on the database type.",
+            "deprecated": true
           },
           "connectionProperties": {
             "type": "array",
@@ -845,13 +835,13 @@
           },
           "namespace": {
             "type": "string",
-            "deprecated": true,
-            "description": "Namespace where database is placed"
+            "description": "Namespace where database is placed",
+            "deprecated": true
           },
           "type": {
             "type": "string",
-            "deprecated": true,
-            "description": "Type of database, for example postgresql or mongodb"
+            "description": "Type of database, for example postgresql or mongodb",
+            "deprecated": true
           },
           "adapterId": {
             "type": "string",
@@ -867,8 +857,8 @@
           },
           "timeDbCreation": {
             "$ref": "#/components/schemas/Date",
-            "type": "string",
-            "description": "Time to create a database"
+            "description": "Time to create a database",
+            "type": "string"
           },
           "backupDisabled": {
             "type": "boolean",
@@ -888,8 +878,8 @@
           },
           "connectionDescription": {
             "$ref": "#/components/schemas/ConnectionDescription",
-            "type": "object",
-            "description": "This parameter describes connection properties."
+            "description": "This parameter describes connection properties.",
+            "type": "object"
           },
           "warnings": {
             "type": "array",
@@ -922,16 +912,26 @@
           "dbState": {
             "$ref": "#/components/schemas/DbState"
           }
-        }
+        },
+        "required": [
+          "oldClassifier",
+          "classifier",
+          "connectionProperties",
+          "namespace",
+          "type",
+          "adapterId",
+          "name",
+          "resources"
+        ]
       },
       "DatabaseCreateRequest": {
+        "description": "Request model for adding database to DBaaS",
         "type": "object",
         "required": [
           "classifier",
           "type",
           "dbOwner"
         ],
-        "description": "Request model for adding database to DBaaS",
         "properties": {
           "classifier": {
             "type": "object",
@@ -973,11 +973,11 @@
           },
           "initScriptIdentifiers": {
             "type": "array",
-            "deprecated": true,
             "items": {
               "type": "string"
             },
-            "description": "The list of identifiers of initial scripts which should be executed in the adapter. Deprecated in v1 and v2, will be removed in v3. For more info visit https://perch.qubership.org/display/CLOUDCORE/How+to+remove+initScriptIdentifiers+parameter"
+            "description": "The list of identifiers of initial scripts which should be executed in the adapter. Deprecated in v1 and v2, will be removed in v3. For more info visit https://perch.qubership.org/display/CLOUDCORE/How+to+remove+initScriptIdentifiers+parameter",
+            "deprecated": true
           },
           "dbOwnerRoles": {
             "type": "array",
@@ -993,12 +993,12 @@
         }
       },
       "DatabaseCreateRequestV3": {
+        "description": "V3 Request model for adding database to DBaaS",
         "type": "object",
         "required": [
           "classifier",
           "type"
         ],
-        "description": "V3 Request model for adding database to DBaaS",
         "properties": {
           "classifier": {
             "type": "object",
@@ -1046,22 +1046,16 @@
       },
       "DatabaseRegistry": {
         "type": "object",
-        "required": [
-          "classifier",
-          "namespace",
-          "type",
-          "database"
-        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
-            "type": "string",
-            "description": "A unique identifier of the document in the database. This field may not be used when searching by classifier for security purpose. In appears in response when Create database API is executed."
+            "description": "A unique identifier of the document in the database. This field may not be used when searching by classifier for security purpose. In appears in response when Create database API is executed.",
+            "type": "string"
           },
           "timeDbCreation": {
             "$ref": "#/components/schemas/Date",
-            "type": "string",
-            "description": "Time to create a database"
+            "description": "Time to create a database",
+            "type": "string"
           },
           "classifier": {
             "type": "object",
@@ -1146,24 +1140,21 @@
           "physicalDatabaseId": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "classifier",
+          "namespace",
+          "type",
+          "database"
+        ]
       },
       "DatabaseResponse": {
         "type": "object",
-        "required": [
-          "classifier",
-          "connectionProperties",
-          "resources",
-          "namespace",
-          "type",
-          "adapterId",
-          "name"
-        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
-            "type": "string",
-            "description": "A unique identifier of the document in the database. This field might not be used when searching by classifier for security purpose. And it exists in the response when executing Create database API"
+            "description": "A unique identifier of the document in the database. This field might not be used when searching by classifier for security purpose. And it exists in the response when executing Create database API",
+            "type": "string"
           },
           "classifier": {
             "type": "object",
@@ -1201,8 +1192,8 @@
           },
           "timeDbCreation": {
             "$ref": "#/components/schemas/Date",
-            "type": "string",
-            "description": "Time to create a database."
+            "description": "Time to create a database.",
+            "type": "string"
           },
           "backupDisabled": {
             "type": "boolean"
@@ -1214,8 +1205,8 @@
           },
           "connectionDescription": {
             "$ref": "#/components/schemas/ConnectionDescription",
-            "type": "object",
-            "description": "This parameter describes a connection properties."
+            "description": "This parameter describes a connection properties.",
+            "type": "object"
           },
           "warnings": {
             "type": "array",
@@ -1239,22 +1230,24 @@
             "type": "boolean",
             "description": "Indicate that classifier migrated correctly to V3 structure"
           }
-        }
+        },
+        "required": [
+          "classifier",
+          "connectionProperties",
+          "resources",
+          "namespace",
+          "type",
+          "adapterId",
+          "name"
+        ]
       },
       "DatabaseResponseV3ListCP": {
         "type": "object",
-        "required": [
-          "classifier",
-          "namespace",
-          "type",
-          "name",
-          "connectionProperties"
-        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
-            "type": "string",
-            "description": "A unique identifier of the document in the database. This field might not be used when searching by classifier for security purpose. And it exists in the response when executing Create database API"
+            "description": "A unique identifier of the document in the database. This field might not be used when searching by classifier for security purpose. And it exists in the response when executing Create database API",
+            "type": "string"
           },
           "classifier": {
             "type": "object",
@@ -1279,8 +1272,8 @@
           },
           "timeDbCreation": {
             "$ref": "#/components/schemas/Date",
-            "type": "string",
-            "description": "Time to create a database."
+            "description": "Time to create a database.",
+            "type": "string"
           },
           "settings": {
             "type": "object",
@@ -1307,7 +1300,14 @@
             "$ref": "#/components/schemas/DbResource",
             "description": "list of resources is necessary for bulk drop resources operation. Specified if you add query parameter \"withResources\" \u003d true to request"
           }
-        }
+        },
+        "required": [
+          "classifier",
+          "namespace",
+          "type",
+          "name",
+          "connectionProperties"
+        ]
       },
       "DatabaseStateStatus": {
         "type": "string",
@@ -1328,8 +1328,8 @@
           },
           "status": {
             "$ref": "#/components/schemas/Status1",
-            "type": "string",
-            "description": "This field contains the status of backup process of the specific adapter."
+            "description": "This field contains the status of backup process of the specific adapter.",
+            "type": "string"
           },
           "adapterId": {
             "type": "string",
@@ -1541,12 +1541,12 @@
         }
       },
       "DebugRulesRequest": {
+        "description": "Debug rules request allows to validate a list of rules against a list of microservices to check what database is going to be assigned to each microservice",
         "type": "object",
         "required": [
           "microservices",
           "rules"
         ],
-        "description": "Debug rules request allows to validate a list of rules against a list of microservices to check what database is going to be assigned to each microservice",
         "properties": {
           "microservices": {
             "type": "array",
@@ -1690,12 +1690,12 @@
         }
       },
       "FailureRegistrationV3": {
+        "description": "Errors during the migration process",
         "type": "object",
         "required": [
           "id",
           "message"
         ],
-        "description": "Errors during the migration process",
         "properties": {
           "id": {
             "type": "string",
@@ -1740,13 +1740,14 @@
             "description": "Filter by microservice names"
           },
           "databaseType": {
+            "description": "Filter by database types",
             "type": "array",
             "items": {
               "type": "string"
-            },
-            "description": "Filter by database types"
+            }
           },
           "databaseKind": {
+            "description": "Filter by database kinds",
             "type": "array",
             "items": {
               "type": "string",
@@ -1754,14 +1755,13 @@
                 "CONFIGURATION",
                 "TRANSACTIONAL"
               ]
-            },
-            "description": "Filter by database kinds"
+            }
           }
         }
       },
       "FilterCriteria": {
-        "type": "object",
         "description": "Filter criteria",
+        "type": "object",
         "properties": {
           "include": {
             "type": "array",
@@ -1881,17 +1881,17 @@
         ]
       },
       "Instruction": {
+        "description": "V3 Response model for starting the migration procedure",
         "type": "object",
         "required": [
           "id",
           "additionalRoles"
         ],
-        "description": "V3 Response model for starting the migration procedure",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
-            "type": "string",
-            "description": "Current instruction Id"
+            "description": "Current instruction Id",
+            "type": "string"
           },
           "additionalRoles": {
             "type": "array",
@@ -1903,8 +1903,8 @@
         }
       },
       "InstructionRequestV3": {
-        "type": "object",
         "description": "V3 Request model to continue register new roles",
+        "type": "object",
         "properties": {
           "success": {
             "type": "array",
@@ -1915,18 +1915,18 @@
           },
           "failure": {
             "$ref": "#/components/schemas/FailureRegistrationV3",
-            "type": "object",
-            "description": "Errors when creating roles"
+            "description": "Errors when creating roles",
+            "type": "object"
           }
         }
       },
       "LinkDatabasesRequest": {
+        "description": "Request model for linking existing databases to different namespace",
         "type": "object",
         "required": [
           "serviceNames",
           "targetNamespace"
         ],
-        "description": "Request model for linking existing databases to different namespace",
         "properties": {
           "serviceNames": {
             "type": "array",
@@ -1942,6 +1942,7 @@
         }
       },
       "LogicalBackupResponse": {
+        "description": "Logical backup details",
         "type": "object",
         "required": [
           "id",
@@ -1951,15 +1952,14 @@
           "status",
           "backupDatabases"
         ],
-        "description": "Logical backup details",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
+            "description": "Identifier of the logical backup",
             "type": "string",
             "examples": [
               "550e8400-e29b-41d4-a716-446655440000"
-            ],
-            "description": "Identifier of the logical backup"
+            ]
           },
           "logicalBackupName": {
             "type": "string",
@@ -1967,10 +1967,10 @@
           },
           "adapterId": {
             "type": "string",
+            "description": "Unique identifier of the adapter",
             "examples": [
               "4e1e9922-e5bf-490d-bb57-18a14de593c6"
-            ],
-            "description": "Unique identifier of the adapter"
+            ]
           },
           "type": {
             "type": "string",
@@ -1992,37 +1992,38 @@
           },
           "errorMessage": {
             "type": "string",
+            "description": "Error message if backup failed",
             "examples": [
               "Backup Not Found"
-            ],
-            "description": "Error message if backup failed"
+            ]
           },
           "creationTime": {
             "$ref": "#/components/schemas/Instant",
+            "description": "Timestamp when the backup was created",
             "type": "string",
             "examples": [
               "2025-11-13T12:34:56Z"
-            ],
-            "description": "Timestamp when the backup was created"
+            ]
           },
           "completionTime": {
             "$ref": "#/components/schemas/Instant",
+            "description": "Timestamp when the backup completed",
             "type": "string",
             "examples": [
               "2025-11-13T12:45:00Z"
-            ],
-            "description": "Timestamp when the backup completed"
+            ]
           },
           "backupDatabases": {
+            "description": "List of logical backup databases",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BackupDatabaseResponse"
-            },
-            "description": "List of logical backup databases"
+            }
           }
         }
       },
       "LogicalRestoreResponse": {
+        "description": "Logical restore details",
         "type": "object",
         "required": [
           "id",
@@ -2032,15 +2033,14 @@
           "restoreDatabases",
           "status"
         ],
-        "description": "Logical restore details",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
+            "description": "Identifier of the logical restore",
             "type": "string",
             "examples": [
               "550e8400-e29b-41d4-a716-446655440000"
-            ],
-            "description": "Identifier of the logical restore"
+            ]
           },
           "logicalRestoreName": {
             "type": "string",
@@ -2048,17 +2048,17 @@
           },
           "adapterId": {
             "type": "string",
+            "description": "Unique identifier of the adapter",
             "examples": [
               "4e1e9922-e5bf-490d-bb57-18a14de593c6"
-            ],
-            "description": "Unique identifier of the adapter"
+            ]
           },
           "type": {
             "type": "string",
+            "description": "Type of the adapter",
             "examples": [
               "postgres"
-            ],
-            "description": "Type of the adapter"
+            ]
           },
           "restoreDatabases": {
             "type": "array",
@@ -2087,43 +2087,43 @@
           },
           "creationTime": {
             "$ref": "#/components/schemas/Instant",
-            "type": "string",
-            "description": "Aggregated information about creation time of databases in adapter"
+            "description": "Aggregated information about creation time of databases in adapter",
+            "type": "string"
           },
           "completionTime": {
             "$ref": "#/components/schemas/Instant",
-            "type": "string",
-            "description": "Aggregated information about completion time of databases in adapter"
+            "description": "Aggregated information about completion time of databases in adapter",
+            "type": "string"
           }
         }
       },
       "Mapping": {
-        "type": "object",
         "description": "Defines how source database configurations map to target configurations during restore",
+        "type": "object",
         "properties": {
           "namespaces": {
             "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Mapping of source namespace to target namespace",
             "examples": [
               {
                 "source-namespace": "target-namespace"
               }
-            ],
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Mapping of source namespace to target namespace"
+            ]
           },
           "tenants": {
             "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Mapping of source tenant to target tenant",
             "examples": [
               {
                 "source-tenant": "target-tenant"
               }
-            ],
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Mapping of source tenant to target tenant"
+            ]
           }
         }
       },
@@ -2141,8 +2141,8 @@
           },
           "apiVersions": {
             "$ref": "#/components/schemas/ApiVersion",
-            "type": "object",
-            "description": "Adapter API version"
+            "description": "Adapter API version",
+            "type": "object"
           },
           "supportedRoles": {
             "type": "array",
@@ -2210,8 +2210,8 @@
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
-            "type": "string",
-            "description": "A unique identifier of the backup process. Backup process is associated with this id."
+            "description": "A unique identifier of the backup process. Backup process is associated with this id.",
+            "type": "string"
           },
           "backups": {
             "type": "array",
@@ -2254,13 +2254,13 @@
           },
           "created": {
             "$ref": "#/components/schemas/Date",
-            "type": "string",
-            "description": "Data of backup process creation."
+            "description": "Data of backup process creation.",
+            "type": "string"
           },
           "status": {
             "$ref": "#/components/schemas/Status",
-            "type": "string",
-            "description": "Status of backup process. This field may contain: FAIL, ACTIVE, PROCEEDING, RESTORING, INVALIDATED, DELETION_FAILED"
+            "description": "Status of backup process. This field may contain: FAIL, ACTIVE, PROCEEDING, RESTORING, INVALIDATED, DELETION_FAILED",
+            "type": "string"
           }
         }
       },
@@ -2385,12 +2385,12 @@
         ]
       },
       "OnMicroserviceRuleRequest": {
+        "description": "Rule registration request allows to add a new rule for the specific type of logical databases, which would be applied in specific order.",
         "type": "object",
         "required": [
           "type",
           "microservices"
         ],
-        "description": "Rule registration request allows to add a new rule for the specific type of logical databases, which would be applied in specific order.",
         "properties": {
           "type": {
             "type": "string",
@@ -2472,9 +2472,6 @@
       },
       "PasswordChangeRequestV3": {
         "type": "object",
-        "required": [
-          "type"
-        ],
         "properties": {
           "classifier": {
             "type": "object",
@@ -2489,7 +2486,10 @@
             "type": "string",
             "description": "Indicates which grants should have user in connection properties"
           }
-        }
+        },
+        "required": [
+          "type"
+        ]
       },
       "PasswordChangeResponse": {
         "type": "object",
@@ -2548,13 +2548,13 @@
         }
       },
       "PermanentPerNamespaceRuleDTO": {
+        "description": "Rule allows to define in which physical database new logical databases should be created",
         "type": "object",
         "required": [
           "dbType",
           "physicalDatabaseId",
           "namespaces"
         ],
-        "description": "Rule allows to define in which physical database new logical databases should be created",
         "properties": {
           "dbType": {
             "type": "string",
@@ -2576,9 +2576,6 @@
       },
       "PermanentPerNamespaceRuleDeleteDTO": {
         "type": "object",
-        "required": [
-          "namespaces"
-        ],
         "properties": {
           "dbType": {
             "type": "string",
@@ -2592,7 +2589,10 @@
             },
             "description": "Namespaces for which rules should be deleted"
           }
-        }
+        },
+        "required": [
+          "namespaces"
+        ]
       },
       "PhysicalDatabaseInfo": {
         "type": "object",
@@ -2670,6 +2670,7 @@
         }
       },
       "PhysicalDatabaseRegistryRequestV3": {
+        "description": "V3 Request model for sending physical database registration to DBaaS",
         "type": "object",
         "required": [
           "adapterAddress",
@@ -2677,7 +2678,6 @@
           "metadata",
           "status"
         ],
-        "description": "V3 Request model for sending physical database registration to DBaaS",
         "properties": {
           "adapterAddress": {
             "type": "string",
@@ -2685,8 +2685,8 @@
           },
           "httpBasicCredentials": {
             "$ref": "#/components/schemas/HttpBasicCredentials",
-            "type": "object",
-            "description": "Basic authentication username and password for requests from DBaaS Aggregator to DBaaS adapter."
+            "description": "Basic authentication username and password for requests from DBaaS Aggregator to DBaaS adapter.",
+            "type": "object"
           },
           "labels": {
             "type": "object",
@@ -2697,8 +2697,8 @@
           },
           "metadata": {
             "$ref": "#/components/schemas/Metadata",
-            "type": "object",
-            "description": "Information about supported roles, adapter api version and features"
+            "description": "Information about supported roles, adapter api version and features",
+            "type": "object"
           },
           "status": {
             "type": "string",
@@ -2724,13 +2724,13 @@
         }
       },
       "RecreateDatabaseRequest": {
+        "description": "Request model for recreate existing database. The database will have the same settings and classifier as original",
         "type": "object",
         "required": [
           "type",
           "classifier",
           "physicalDatabaseId"
         ],
-        "description": "Request model for recreate existing database. The database will have the same settings and classifier as original",
         "properties": {
           "type": {
             "type": "string",
@@ -2748,8 +2748,8 @@
         }
       },
       "RecreateDatabaseResponse": {
-        "type": "object",
         "description": "Response model for recreate existing database API. The model contains successful and unsuccessful databases",
+        "type": "object",
         "properties": {
           "successfully": {
             "type": "array",
@@ -2786,12 +2786,13 @@
           },
           "newDb": {
             "$ref": "#/components/schemas/DatabaseResponse",
-            "type": "object",
-            "description": "A recreated logical database. This database has the same classifier as a original but connection properties are different (url, dbname, username, password)"
+            "description": "A recreated logical database. This database has the same classifier as a original but connection properties are different (url, dbname, username, password)",
+            "type": "object"
           }
         }
       },
       "RegisterDatabaseRequest": {
+        "description": "Request to add database to registration",
         "type": "object",
         "required": [
           "classifier",
@@ -2801,7 +2802,6 @@
           "type",
           "name"
         ],
-        "description": "Request to add database to registration",
         "properties": {
           "classifier": {
             "type": "object",
@@ -2847,6 +2847,7 @@
         }
       },
       "RegisterDatabaseRequestV3": {
+        "description": "Request to add database to registration",
         "type": "object",
         "required": [
           "classifier",
@@ -2856,7 +2857,6 @@
           "type",
           "name"
         ],
-        "description": "Request to add database to registration",
         "properties": {
           "classifier": {
             "type": "object",
@@ -2909,13 +2909,13 @@
         }
       },
       "RegisterDatabaseWithUserCreationRequest": {
+        "description": "Request to add database to registration",
         "type": "object",
         "required": [
           "classifier",
           "type",
           "name"
         ],
-        "description": "Request to add database to registration",
         "properties": {
           "classifier": {
             "type": "object",
@@ -2958,31 +2958,35 @@
       },
       "RestoreDatabaseResponse": {
         "type": "object",
+        "description": "Logical database restore details",
         "required": [
           "id",
           "name",
           "status",
           "path"
         ],
-        "description": "Logical database restore details",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
+            "description": "Identifier of the restore database",
             "type": "string",
             "examples": [
               "550e8400-e29b-41d4-a716-446655440000"
-            ],
-            "description": "Identifier of the restore database"
+            ]
           },
           "name": {
             "type": "string",
+            "description": "Name of the database",
             "examples": [
               "mydb"
-            ],
-            "description": "Name of the database"
+            ]
           },
           "classifiers": {
             "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassifierDetailsResponse"
+            },
+            "description": "List of database classifiers. Each classifier is a sorted map of attributes.",
             "examples": [
               [
                 {
@@ -2991,38 +2995,34 @@
                   "scope": "service"
                 }
               ]
-            ],
-            "items": {
-              "$ref": "#/components/schemas/ClassifierDetailsResponse"
-            },
-            "description": "List of database classifiers. Each classifier is a sorted map of attributes."
+            ]
           },
           "users": {
             "type": "array",
-            "examples": [
-              "[{\"name\":\"username\",\"role\":\"admin\"}"
-            ],
             "items": {
               "$ref": "#/components/schemas/User1"
             },
-            "description": "List of database users"
+            "description": "List of database users",
+            "examples": [
+              "[{\"name\":\"username\",\"role\":\"admin\"}"
+            ]
           },
           "settings": {
             "type": "object",
+            "additionalProperties": {},
+            "description": "Database settings as a key-value map",
             "examples": [
               {
                 "key": "value"
               }
-            ],
-            "additionalProperties": {},
-            "description": "Database settings as a key-value map"
+            ]
           },
           "bgVersion": {
             "type": "string",
+            "description": "Blue-Green version of database",
             "examples": [
               "v2.1.0"
-            ],
-            "description": "Blue-Green version of database"
+            ]
           },
           "status": {
             "type": [
@@ -3041,81 +3041,81 @@
           "duration": {
             "type": "integer",
             "format": "int64",
+            "description": "Duration of the restore operation",
             "examples": [
               12000
-            ],
-            "description": "Duration of the restore operation"
+            ]
           },
           "path": {
             "type": "string",
+            "description": "Path to the restore file in the storage",
             "examples": [
               "/backups/mydb-2025-11-13.bak"
-            ],
-            "description": "Path to the restore file in the storage"
+            ]
           },
           "errorMessage": {
             "type": "string",
+            "description": "Error message if the restore failed",
             "examples": [
               "Restore Not Found"
-            ],
-            "description": "Error message if the restore failed"
+            ]
           },
           "creationTime": {
             "$ref": "#/components/schemas/Instant",
+            "description": "Timestamp when the restore was created",
             "type": "string",
             "examples": [
               "2025-11-13T12:34:56Z"
-            ],
-            "description": "Timestamp when the restore was created"
+            ]
           }
         }
       },
       "RestoreExternalDatabaseResponse": {
+        "description": "External database details",
         "type": "object",
         "required": [
           "id",
           "name"
         ],
-        "description": "External database details",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
+            "description": "Identifier of the external restore database",
             "type": "string",
             "examples": [
               "550e8400-e29b-41d4-a716-446655440000"
-            ],
-            "description": "Identifier of the external restore database"
+            ]
           },
           "name": {
             "type": "string",
+            "description": "Name of the external database",
             "examples": [
               "mydb"
-            ],
-            "description": "Name of the external database"
+            ]
           },
           "type": {
             "type": "string",
+            "description": "Type of the database",
             "examples": [
               "postgresql"
-            ],
-            "description": "Type of the database"
+            ]
           },
           "classifiers": {
+            "description": "List of classifier objects describing database attributes.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClassifierDetailsResponse"
-            },
-            "description": "List of classifier objects describing database attributes."
+            }
           }
         }
       },
       "RestorePasswordRequest": {
+        "description": "Request to start passwords restoration",
         "type": "object",
         "required": [
           "physicalDbId",
           "type"
         ],
-        "description": "Request to start passwords restoration",
         "properties": {
           "physicalDbId": {
             "type": "string",
@@ -3133,6 +3133,7 @@
         }
       },
       "RestoreRequest": {
+        "description": "Request to restore a database from a backup",
         "type": "object",
         "required": [
           "restoreName",
@@ -3140,35 +3141,34 @@
           "blobPath",
           "externalDatabaseStrategy"
         ],
-        "description": "Request to restore a database from a backup",
         "properties": {
           "restoreName": {
             "type": "string",
+            "description": "Unique name of the restore",
             "examples": [
               "restore-before-prod-update-20251203T1020-4t6S"
             ],
-            "pattern": "\\S",
-            "description": "Unique name of the restore"
+            "pattern": "\\S"
           },
           "storageName": {
             "type": "string",
+            "description": "Name of the storage backend containing the restore",
             "examples": [
               "s3-backend"
             ],
-            "pattern": "\\S",
-            "description": "Name of the storage backend containing the restore"
+            "pattern": "\\S"
           },
           "blobPath": {
             "type": "string",
+            "description": "Path to the restore file in the storage",
             "examples": [
               "/backups"
             ],
-            "pattern": "\\S",
-            "description": "Path to the restore file in the storage"
+            "pattern": "\\S"
           },
           "filterCriteria": {
-            "type": "object",
             "description": "Filter criteria",
+            "type": "object",
             "properties": {
               "include": {
                 "type": "array",
@@ -3187,32 +3187,32 @@
             }
           },
           "mapping": {
-            "type": "object",
             "description": "Mapping to use for the restore operation",
+            "type": "object",
             "properties": {
               "namespaces": {
                 "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Mapping of source namespace to target namespace",
                 "examples": [
                   {
                     "source-namespace": "target-namespace"
                   }
-                ],
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "description": "Mapping of source namespace to target namespace"
+                ]
               },
               "tenants": {
                 "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Mapping of source tenant to target tenant",
                 "examples": [
                   {
                     "source-tenant": "target-tenant"
                   }
-                ],
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "description": "Mapping of source tenant to target tenant"
+                ]
               }
             }
           },
@@ -3226,15 +3226,16 @@
               "SKIP",
               "INCLUDE"
             ],
+            "description": "How to handle external databases during restore",
             "examples": [
               "FAIL"
             ],
-            "description": "How to handle external databases during restore",
             "default": "FAIL"
           }
         }
       },
       "RestoreResponse": {
+        "description": "Response containing the restore operation details",
         "type": "object",
         "required": [
           "restoreName",
@@ -3245,38 +3246,37 @@
           "total",
           "completed"
         ],
-        "description": "Response containing the restore operation details",
         "properties": {
           "restoreName": {
             "type": "string",
+            "description": "Unique name of the restore",
             "examples": [
               "restore-before-prod-update-20251203T1020-4t6S"
             ],
-            "pattern": "\\S",
-            "description": "Unique name of the restore"
+            "pattern": "\\S"
           },
           "backupName": {
             "type": "string",
+            "description": "Unique name of the backup",
             "examples": [
               "before-prod-update-20251013T1345-G5s8"
             ],
-            "pattern": "\\S",
-            "description": "Unique name of the backup"
+            "pattern": "\\S"
           },
           "storageName": {
             "type": "string",
+            "description": "Name of the storage backend containing the restore",
             "examples": [
               "s3-backend"
             ],
-            "pattern": "\\S",
-            "description": "Name of the storage backend containing the restore"
+            "pattern": "\\S"
           },
           "blobPath": {
             "type": "string",
+            "description": "Path to the restore file in the storage",
             "examples": [
               "/backups"
-            ],
-            "description": "Path to the restore file in the storage"
+            ]
           },
           "externalDatabaseStrategy": {
             "type": [
@@ -3288,14 +3288,14 @@
               "SKIP",
               "INCLUDE"
             ],
+            "description": "How to handle external databases during restore",
             "examples": [
               "FAIL"
-            ],
-            "description": "How to handle external databases during restore"
+            ]
           },
           "filterCriteria": {
-            "type": "object",
             "description": "Criteria used to filter restore operations",
+            "type": "object",
             "properties": {
               "include": {
                 "type": "array",
@@ -3314,32 +3314,32 @@
             }
           },
           "mapping": {
-            "type": "object",
             "description": "Mapping configuration for the restore",
+            "type": "object",
             "properties": {
               "namespaces": {
                 "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Mapping of source namespace to target namespace",
                 "examples": [
                   {
                     "source-namespace": "target-namespace"
                   }
-                ],
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "description": "Mapping of source namespace to target namespace"
+                ]
               },
               "tenants": {
                 "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Mapping of source tenant to target tenant",
                 "examples": [
                   {
                     "source-tenant": "target-tenant"
                   }
-                ],
-                "additionalProperties": {
-                  "type": "string"
-                },
-                "description": "Mapping of source tenant to target tenant"
+                ]
               }
             }
           },
@@ -3360,39 +3360,39 @@
           "total": {
             "type": "integer",
             "format": "int32",
+            "description": "Total number of databases being restored",
             "examples": [
               5
-            ],
-            "description": "Total number of databases being restored"
+            ]
           },
           "completed": {
             "type": "integer",
             "format": "int32",
+            "description": "Completed databases restore operation",
             "examples": [
               5
-            ],
-            "description": "Completed databases restore operation"
+            ]
           },
           "errorMessage": {
             "type": "string",
+            "description": "Aggregated error messages during restore operation",
             "examples": [
               "Backup Not Found"
-            ],
-            "description": "Aggregated error messages during restore operation"
+            ]
           },
           "logicalRestores": {
+            "description": "List of logical restores",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LogicalRestoreResponse"
-            },
-            "description": "List of logical restores"
+            }
           },
           "externalDatabases": {
+            "description": "List of external databases",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RestoreExternalDatabaseResponse"
-            },
-            "description": "List of external databases"
+            }
           }
         }
       },
@@ -3404,13 +3404,13 @@
           },
           "databasesBackup": {
             "$ref": "#/components/schemas/DatabasesBackup",
-            "type": "object",
-            "description": "This object contains information about restoring the specific adapter."
+            "description": "This object contains information about restoring the specific adapter.",
+            "type": "object"
           },
           "status": {
             "$ref": "#/components/schemas/Status1",
-            "type": "string",
-            "description": "The field contains the restore status of specific adapter."
+            "description": "The field contains the restore status of specific adapter.",
+            "type": "string"
           },
           "adapterId": {
             "type": "string"
@@ -3425,11 +3425,11 @@
         }
       },
       "RestoreStatusResponse": {
+        "description": "Current status of a restore operation",
         "type": "object",
         "required": [
           "status"
         ],
-        "description": "Current status of a restore operation",
         "properties": {
           "status": {
             "type": [
@@ -3448,27 +3448,27 @@
           "total": {
             "type": "integer",
             "format": "int32",
+            "minimum": 0,
+            "description": "Total number of databases to be restored",
             "examples": [
               5
-            ],
-            "description": "Total number of databases to be restored",
-            "minimum": 0
+            ]
           },
           "completed": {
             "type": "integer",
             "format": "int32",
+            "minimum": 0,
+            "description": "Number of databases successfully restored",
             "examples": [
               3
-            ],
-            "description": "Number of databases successfully restored",
-            "minimum": 0
+            ]
           },
           "errorMessage": {
             "type": "string",
+            "description": "Error details if the restore failed",
             "examples": [
               "Insufficient permissions to create database"
-            ],
-            "description": "Error details if the restore failed"
+            ]
           }
         }
       },
@@ -3512,17 +3512,17 @@
         }
       },
       "RuleBody": {
+        "description": "Rule allows to define physical database for new logical databases",
         "type": "object",
         "required": [
           "type",
           "config"
         ],
-        "description": "Rule allows to define physical database for new logical databases",
         "properties": {
           "type": {
             "$ref": "#/components/schemas/RuleType",
-            "type": "string",
-            "description": "Type of rule is required, it defines what logic would be used when rule is applying."
+            "description": "Type of rule is required, it defines what logic would be used when rule is applying.",
+            "type": "string"
           },
           "config": {
             "type": "object",
@@ -3533,10 +3533,10 @@
       },
       "RuleOnMicroservice": {
         "type": "object",
+        "description": "Rule allows to define physical database for new logical databases on microservice",
         "required": [
           "label"
         ],
-        "description": "Rule allows to define physical database for new logical databases on microservice",
         "properties": {
           "label": {
             "type": "string",
@@ -3545,16 +3545,13 @@
         }
       },
       "RuleRegistrationRequest": {
-        "type": "object",
-        "required": [
-          "type"
-        ],
         "description": "Rule registration request allows to add a new rule for the specific type of logical databases, which would be applied in specific order.",
+        "type": "object",
         "properties": {
           "order": {
             "type": "integer",
             "format": "int64",
-            "description": "Inside namespace+type domain, order defines which rule would be used first. Thelesser order takes precedence. The order is optional; if not specified then the maximum over namespace+type domain would be calculated."
+            "description": "Inside namespace+type domain, order defines which rule would be used first. The greater order takes precedence. The order is optional; if not specified then the maximum over namespace+type domain, plus one, would be calculated."
           },
           "type": {
             "type": "string",
@@ -3563,14 +3560,17 @@
           "rule": {
             "$ref": "#/components/schemas/RuleBody"
           }
-        }
+        },
+        "required": [
+          "type"
+        ]
       },
       "RuleType": {
+        "description": "Rule type specified what configuration applies to which logic. \n - perNamespace rule would just use specified physical database for any new logical database in namespace, where rule works",
         "type": "string",
         "enum": [
           "perNamespace"
-        ],
-        "description": "Rule type specified what configuration applies to which logic. \n - perNamespace rule would just use specified physical database for any new logical database in namespace, where rule works"
+        ]
       },
       "ServiceRole": {
         "type": "object",
@@ -3587,8 +3587,8 @@
         }
       },
       "Source": {
-        "type": "object",
         "description": "Represents the particular part of the request which led to the validation error",
+        "type": "object",
         "properties": {
           "pointer": {
             "type": "string",
@@ -3606,13 +3606,13 @@
       },
       "Spec": {
         "type": "object",
+        "description": "The adapter API version spec",
         "required": [
           "specRootUrl",
           "major",
           "minor",
           "supportedMajors"
         ],
-        "description": "The adapter API version spec",
         "properties": {
           "specRootUrl": {
             "type": "string",
@@ -3659,17 +3659,17 @@
       },
       "SuccessRegistrationV3": {
         "type": "object",
+        "description": "V3 Request model for registration new physical databases roles ",
         "required": [
           "id",
           "connectionProperties",
           "resources"
         ],
-        "description": "V3 Request model for registration new physical databases roles ",
         "properties": {
           "id": {
             "$ref": "#/components/schemas/UUID",
-            "type": "string",
-            "description": "Record Id"
+            "description": "Record Id",
+            "type": "string"
           },
           "connectionProperties": {
             "type": "array",
@@ -3818,12 +3818,12 @@
         }
       },
       "UpdateClassifierRequestV3": {
+        "description": "Contains primary or source (\"from\") classifier by which a database record will be found and changed to target classifier (\"from\")",
         "type": "object",
         "required": [
           "from",
           "to"
         ],
-        "description": "Contains primary or source (\"from\") classifier by which a database record will be found and changed to target classifier (\"from\")",
         "properties": {
           "from": {
             "type": "object",
@@ -3837,27 +3837,27 @@
           },
           "fromV1orV2ToV3": {
             "type": "boolean",
+            "description": "Target classifier.",
             "examples": [
               false
-            ],
-            "description": "Target classifier."
+            ]
           },
           "clone": {
             "type": "boolean",
+            "description": "Create copy of record database in dbaas.",
             "examples": [
               false
-            ],
-            "description": "Create copy of record database in dbaas."
+            ]
           }
         }
       },
       "UpdateConnectionPropertiesRequest": {
+        "description": "Contains classifier by which a database record for updating connection properties will be found and new connection properties",
         "type": "object",
         "required": [
           "classifier",
           "connectionProperties"
         ],
-        "description": "Contains classifier by which a database record for updating connection properties will be found and new connection properties",
         "properties": {
           "classifier": {
             "type": "object",
@@ -3884,6 +3884,7 @@
         }
       },
       "UpdateHostRequest": {
+        "description": "Request object containing the necessary information to update the physical host in a logical database",
         "type": "object",
         "required": [
           "type",
@@ -3891,7 +3892,6 @@
           "physicalDatabaseHost",
           "physicalDatabaseId"
         ],
-        "description": "Request object containing the necessary information to update the physical host in a logical database",
         "properties": {
           "type": {
             "type": "string",
@@ -3918,12 +3918,12 @@
         }
       },
       "UpdateSettingsAdapterRequest": {
+        "description": "Contains current and new settings",
         "type": "object",
         "required": [
           "currentSettings",
           "newSettings"
         ],
-        "description": "Contains current and new settings",
         "properties": {
           "currentSettings": {
             "type": "object",
@@ -3943,17 +3943,17 @@
         "properties": {
           "name": {
             "type": "string",
+            "description": "Name of the database user",
             "examples": [
               "username"
-            ],
-            "description": "Name of the database user"
+            ]
           },
           "role": {
             "type": "string",
+            "description": "Role of the database user",
             "examples": [
               "admin"
-            ],
-            "description": "Role of the database user"
+            ]
           }
         }
       },
@@ -3963,17 +3963,17 @@
         "properties": {
           "name": {
             "type": "string",
+            "description": "Name of the database user",
             "examples": [
               "username"
-            ],
-            "description": "Name of the database user"
+            ]
           },
           "role": {
             "type": "string",
+            "description": "Role of the database user",
             "examples": [
               "admin"
-            ],
-            "description": "Role of the database user"
+            ]
           }
         }
       },

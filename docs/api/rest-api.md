@@ -149,8 +149,9 @@ Creates new database and returns it with connection information, or returns the 
 * **Headers:**  
   `Content-Type: application/json`
 * **Authorization:**
-  Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD` 
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and
+  `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type      | Name                              | Description                                                                                                                              | Schema                                          |
@@ -238,7 +239,7 @@ Returns the list of all databases.
   not required
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type      | Name                              | Description                                         | Schema  | Default   |
@@ -313,7 +314,7 @@ Returns the list of databases by logical database name.
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type      | Name                                     | Description                               | Schema | Default |
@@ -496,7 +497,7 @@ Returns connection to an already created database using classifier to search.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                  | Description                                                                                         | Schema                                                    |
@@ -576,7 +577,7 @@ Deletes database by classifier in the specific namespace.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type      | Name                                  | Description                                                                       | Schema                                                    |
@@ -778,7 +779,7 @@ An existing database stays as a ghost if it was not registered in DBaaS.
   not required
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                  | Description                                                              | Schema                                                    |
@@ -871,7 +872,7 @@ This API supports registration in DbaaS for any external logical database.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                        | Description                                          | Schema                                              |
@@ -963,8 +964,13 @@ If classifier is not passed then all passwords of databases in the namespace and
 * **Headers:**  
   `Content-Type: application/json`
 * **Authorization:**
-  Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  The `DB_CLIENT` role. It is granted to the
+  [
+  `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password)
+  and [`DBAAS_TENANT_USERNAME`](../installation/parameters.md#dbaas_tenant_username--dbaas_tenant_password) users
+  with Basic authentication, and to a Kubernetes service account token when
+  [`M2M_AUTH_MODE`](../installation/parameters.md#m2m_auth_mode) is `hybrid` or `k8s`. A service account with no roles
+  configured for it receives `DB_CLIENT`.
 * **Request body:**
 
 | Type     | Name                                      | Description                                                                         | Schema                                          |
@@ -980,9 +986,10 @@ If classifier is not passed then all passwords of databases in the namespace and
 
 * **Error Response:**
 
-| HTTP Code | Description                                                                                                   | Schema     |
-|-----------|---------------------------------------------------------------------------------------------------------------|------------|
-| **401**   | Requested role is not allowed                                                                                 | string     |
+| HTTP Code | Description                                   | Schema |
+|-----------|-----------------------------------------------|--------|
+| **401**   | Credentials are missing or wrong              | string |
+| **403**   | The caller does not have the `DB_CLIENT` role | string |
 
 * **Sample call**
 
@@ -1045,7 +1052,7 @@ The previous database is not deleted but is marked as archived.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dbaas-db-editor` role. Specified as `DBAAS_DB_EDITOR_CREDENTIALS_USERNAME` and `DBAAS_DB_EDITOR_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username-dbaas_db_editor_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username--dbaas_db_editor_credentials_password).
 * **Request body:**
 
 | Type     | Name                                          | Description                                                                                                                                                                   | Schema                                                        |
@@ -1142,9 +1149,9 @@ The API allows to update existing database classifier
   `Content-Type: application/json`
 * **Authorization:**
   - Basic type with credentials with `dbaas-db-editor` role. Specified as `DBAAS_DB_EDITOR_CREDENTIALS_USERNAME` and `DBAAS_DB_EDITOR_CREDENTIALS_PASSWORD`
-    [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username-dbaas_db_editor_credentials_password).
+    [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username--dbaas_db_editor_credentials_password).
   - Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-    [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+    [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                        | Description                                                                    | Schema                                              |
@@ -1211,7 +1218,7 @@ ensuring that existing logical databases are updated efficiently.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                   | Description                                                                                                                                                                                                                               | Schema                                        | Default |
@@ -1301,7 +1308,7 @@ The API allows to update existing database connection properties.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dbaas-db-editor` role. Specified as `DBAAS_DB_EDITOR_CREDENTIALS_USERNAME` and `DBAAS_DB_EDITOR_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username-dbaas_db_editor_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username--dbaas_db_editor_credentials_password).
 * **Request body:**
 
 | Type     | Name                                                  | Description                                                                    | Schema                                                                  |
@@ -1392,7 +1399,7 @@ This action will create additional classifiers for required databases in the tar
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dbaas-db-editor` role. Specified as `DBAAS_DB_EDITOR_CREDENTIALS_USERNAME` and `DBAAS_DB_EDITOR_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username-dbaas_db_editor_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username--dbaas_db_editor_credentials_password).
 * **Request body:**
 
 | Type     | Name                                     | Description                                       | Schema                                        |
@@ -1476,7 +1483,8 @@ This action will create additional classifiers for required databases in the tar
 Allows to configure a logic of balancing logical databases over physical.
 
 ### On namespace physDb balancing rule
-Auto balancing rules allows configure behavior of DbaaS when a physical database of some specific 
+
+Auto balancing rules allows to configure behavior of DbaaS when a physical database of some specific
 type is chosen for new logical database. This rule currently works for new databases only, no 
 migration of logical databases between physical databases is supported yet.
 
@@ -1485,7 +1493,7 @@ migration of logical databases between physical databases is supported yet.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                          | Description                                                                                                                                                                 | Schema                                              |
@@ -1543,7 +1551,7 @@ Deletes a namespace balancing rule by name. The rule is deleted only if it belon
   Not required
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                          | Description                            | Schema |
@@ -1592,9 +1600,9 @@ database deletion.
   `Content-Type: application/json`
 * **Authorization:**
   - Basic type with credentials with `dbaas-db-editor` role. Specified as `DBAAS_DB_EDITOR_CREDENTIALS_USERNAME` and `DBAAS_DB_EDITOR_CREDENTIALS_PASSWORD`
-    [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username-dbaas_db_editor_credentials_password).
+    [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username--dbaas_db_editor_credentials_password).
   - Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-    [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+    [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                        | Description                                                 | Schema                                                                  |
@@ -1674,9 +1682,9 @@ Get list of applied permanent balancing rules.
   Not required
 * **Authorization:**
   - Basic type with credentials with `dbaas-db-editor` role. Specified as `DBAAS_DB_EDITOR_CREDENTIALS_USERNAME` and `DBAAS_DB_EDITOR_CREDENTIALS_PASSWORD`
-    [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username-dbaas_db_editor_credentials_password).
+    [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username--dbaas_db_editor_credentials_password).
   - Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-    [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+    [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type      | Name                          | Description                                    | Schema |
@@ -1736,9 +1744,9 @@ Delete all permanent balancing rules on namespace.
   `Content-Type: application/json`
 * **Authorization:**
   - Basic type with credentials with `dbaas-db-editor` role. Specified as `DBAAS_DB_EDITOR_CREDENTIALS_USERNAME` and `DBAAS_DB_EDITOR_CREDENTIALS_PASSWORD`
-    [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username-dbaas_db_editor_credentials_password).
+    [deployment parameters](../installation/parameters.md#dbaas_db_editor_credentials_username--dbaas_db_editor_credentials_password).
   - Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-    [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+    [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                              | Description                                                                                                                          | Schema                                                                              |
@@ -1788,7 +1796,7 @@ each microservice, or for group of microservices separately.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                          | Description                                                                                                                                                                 | Schema                                                            |
@@ -1883,7 +1891,7 @@ contains information about default physical databases for each db type.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                          | Description                                                                                                                                                                           | Schema                                                            |
@@ -1958,7 +1966,7 @@ a list of labels for the assigned physical database to help analyze which rule w
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                          | Description                                                                                                                                                                           | Schema                                                            |
@@ -2046,7 +2054,7 @@ a list of labels for the assigned physical database to help analyze which rule w
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                              | Description                                                                                                                                                                           | Schema                                                            |
@@ -2128,7 +2136,7 @@ Moves the 'global' flag to the specified existing physical database
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                        | Description                                                                      | Schema |
@@ -2169,7 +2177,7 @@ Get on microservice physical database balancing rules.
   Not required
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type       | Name                          | Description                                                                                                                                                            | Schema |
@@ -2230,7 +2238,7 @@ Creates new physical database and returns path to it with physical database iden
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                           | Description                                                                      | Schema                                                              |
@@ -2299,7 +2307,7 @@ then all registered physical databases for all types will be shown.
   Not required
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                     | Description                                                                                                                | Schema |
@@ -2377,7 +2385,7 @@ Deletes physical database by database type and physical database id
   Not required
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                        | Description                                                                      | Schema |
@@ -2423,7 +2431,7 @@ Lists all backups prepared for specified namespace
   Not required
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type     | Name                          | Description | Schema |
@@ -2458,7 +2466,7 @@ Restores database within the initial namespace which was used during backup or t
   Not required
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type      | Name                                | Description                                                                                                                                 | Schema        |
@@ -2501,7 +2509,7 @@ Validates backup of the specified namespace
   Not required
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type     | Name                          | Description                     | Schema        |
@@ -2542,7 +2550,7 @@ Returns restoration info
   Not required
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type     | Name                              | Description                     | Schema        |
@@ -2583,7 +2591,7 @@ Returns restoration info
   Not required
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type     | Name                          | Description                     | Schema        |
@@ -2623,7 +2631,7 @@ Adds new backup info to specific backup id
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type     | Name                          | Description                              | Schema                                    |
@@ -2670,7 +2678,7 @@ Start backup collection process for specified namespace
   Not Required
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type      | Name                                             | Description                                                                                               | Schema  | Default   |
@@ -2713,7 +2721,7 @@ Start backup collection process for specified namespace
   Not Required
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type     | Name                          | Description                              | Schema        |
@@ -2782,7 +2790,7 @@ Start backup collection process for specified namespace
   Not Required
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type      | Name                                | Description                                                                                                                                        | Schema        |
@@ -2824,7 +2832,7 @@ Returns restoration info
   Not Required
 * **Authorization:**
   Basic type with credentials with `backup-daemon` role. Specified as `BACKUP_DAEMON_DBAAS_ACCESS_USERNAME` and `BACKUP_DAEMON_DBAAS_ACCESS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username-backup_daemon_dbaas_access_password).
+  [deployment parameters](../installation/parameters.md#backup_daemon_dbaas_access_username--backup_daemon_dbaas_access_password).
 * **Request body:**
 
 | Type     | Name                              | Description                   | Schema        |
@@ -3687,7 +3695,7 @@ it will not be added.
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `migration-client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                    | Description         | Schema                                                        |
@@ -3770,7 +3778,7 @@ database's field `physicalDBId` will be either taken from request or resolved au
   `Content-Type: application/json`
 * **Authorization:**
   Basic type with credentials with `migration-client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                    | Description         | Schema                                                                                        |
@@ -3831,7 +3839,7 @@ The API allows to get or create specific user for database.
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                       | Description                                       | Schema                                            |
@@ -3903,7 +3911,7 @@ The API allows to delete specific user for database.
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                     | Description                   | Schema                                        |
@@ -3949,9 +3957,7 @@ The API allows to rotate password for specific user.
 * **Headers:**  
   `Content-Type: application/json`
 * **Authorization:**
-  Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
-  and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  The `DB_CLIENT` role, granted as described in [Change user password](#change-user-password).
 * **Request body:**
 
 | Type     | Name                                     | Description                   | Schema                                        |
@@ -4010,7 +4016,7 @@ The API allows to restore used for one database or for databases in namespace
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                                    | Description                   | Schema                                      |
@@ -4094,7 +4100,7 @@ The API allows to get actual access grants of microservice databases.
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                            | Description                                                                         | Schema |
@@ -4161,7 +4167,7 @@ The API allows to get list of databases with ORPHAN status. In non-PROD mode suc
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                           | Description                                        | Schema       |
@@ -4248,7 +4254,7 @@ list of databases ready for deletion.
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                        | Description                             | Schema                                        |
@@ -4336,7 +4342,7 @@ The API allows to get an extended info about process status for troubleshooting 
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                           | Description           | Schema        |
@@ -4425,7 +4431,7 @@ Save or update composite structure in DBaaS.
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type     | Name                        | Description                                     | Schema                                    |
@@ -4473,7 +4479,7 @@ Get list of all registered composite structures in DBaaS.
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 
 * **Success Response:**
 
@@ -4527,7 +4533,7 @@ Get composite structure by id
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 
 * **Request body:**
 
@@ -4578,7 +4584,7 @@ This API removes registration of composite structure by Id in DBaaS
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 
 * **Request body:**
 
@@ -4629,7 +4635,7 @@ However, it is possible to get response body in JSON format instead of file.
 > *If 'Accept' header is skipped in request then server handles request as it does for 'Accept' header with 'application/octet-stream' value.*
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
   Not required
 * **Success Response:**
@@ -4733,7 +4739,7 @@ Returns the list of lost databases (databases that registered in DBaaS, but not 
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
   No
 * **Success Response:**
@@ -4830,7 +4836,7 @@ Returns the list of ghost databases (databases that exists in adapter, but not r
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
   No
 * **Success Response:**
@@ -4896,7 +4902,7 @@ Get DBaaS overall status. Status contains information about number of logical da
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME`
   and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 
 * **Request body:**
   Not required
@@ -4958,7 +4964,7 @@ Operation supports filters in 'filter' query parameter in style of RESTful Servi
     Not required
 * **Authorization:**
   Basic type with credentials with `dba_client` role. Specified as `DBAAS_CLUSTER_DBA_CREDENTIALS_USERNAME` and `DBAAS_CLUSTER_DBA_CREDENTIALS_PASSWORD`
-  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username-dbaas_cluster_dba_credentials_password).
+  [deployment parameters](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password).
 * **Request body:**
 
 | Type      | Name                       | Description                                                                                                                                                   | Schema        |
@@ -5137,11 +5143,11 @@ Request model for adding database to DBaaS
 
 ### PasswordChangeRequest
 
-| Name                           | Description                                                                       | Schema |
-|--------------------------------|-----------------------------------------------------------------------------------|--------|
-| **classifier**  <br>*optional* | It is a part of composite unique key. For more info see [classifier](#classifier) | object |
-| **type**  <br>*required*       | Physical database type.                                                           | string |
-| **userRole**  <br>*optional*   | Indicates for which user password should be changed                               | string |
+| Name                           | Description                                                                                               | Schema |
+|--------------------------------|-----------------------------------------------------------------------------------------------------------|--------|
+| **classifier**  <br>*optional* | It is a part of composite unique key. For more info see [classifier](#classifier)                         | object |
+| **type**  <br>*required*       | Physical database type.                                                                                   | string |
+| **userRole**  <br>*optional*   | The role whose password changes, matched case-insensitively. Omit it to change every role of the database | string |
 
 ### PasswordChangeResponse
 
@@ -5230,11 +5236,11 @@ Link databases request allows to link existing databases to different namespace
 ### RuleRegistrationRequest
 Rule registration request allows to add a new rule for the specific type of logical databases, which would be applied in specific order.
 
-| Name                      | Description                                                                                                                                                                                                             | Schema                |
-|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|
-| **order**  <br>*optional* | Inside namespace+type domain, order defines which rule would be used first. The lesser order takes precedence. The order is optional; if not specified then the maximum over namespace+type domain would be calculated. | integer (int64)       |
-| **rule**  <br>*optional*  | Object with rules                                                                                                                                                                                                       | [RuleBody](#rulebody) |
-| **type**  <br>*required*  | Type of database required. The rule would only work on logical databases of the specified type.                                                                                                                         | string                |
+| Name                      | Description                                                                                                                                                                                                                         | Schema                |
+|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|
+| **order**  <br>*optional* | Inside namespace+type domain, order defines which rule would be used first. The greater order takes precedence. The order is optional; if not specified then the maximum over namespace+type domain, plus one, would be calculated. | integer (int64)       |
+| **rule**  <br>*optional*  | Object with rules                                                                                                                                                                                                                   | [RuleBody](#rulebody) |
+| **type**  <br>*required*  | Type of database required. The rule would only work on logical databases of the specified type.                                                                                                                                     | string                |
 
 ### RuleBody
 Rule allows to define physical database for new logical databases
