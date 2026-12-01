@@ -1,8 +1,8 @@
-# DbaaS Adapters
+# DBaaS Adapters
 
 ## Overview
 
-DbaaS Adapters is an abstraction layer between DbaaS Aggregator and specific database.
+DBaaS Adapters is an abstraction layer between DBaaS Aggregator and specific database.
 
 ![DbaaS Adapters](../diagrams/adapters/dbaas-adapters-overview.png)
 
@@ -16,3 +16,7 @@ DbaaS Adapters is an abstraction layer between DbaaS Aggregator and specific dat
 | redis      | [qubership-redis](https://github.com/Netcracker/qubership-redis)                                       |
 | opensearch | [qubership-opensearch](https://github.com/Netcracker/qubership-opensearch)                             |
 | clickhouse | [qubership-clickhouse-operator-helm](https://github.com/Netcracker/qubership-clickhouse-operator-helm) |
+
+## Contract between Aggregator and Adapter
+
+The contract with list of endpoints is located in [adapter-contract.yaml](../api/adapter-contract.yaml) 
