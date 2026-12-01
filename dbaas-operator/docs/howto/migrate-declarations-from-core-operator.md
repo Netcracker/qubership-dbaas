@@ -1,5 +1,11 @@
 # Migrating Declarations from Core Operator to DBaaS Operator
 
+> **This guide migrates an old declarations only.** It replaces the legacy database creation declarations
+> (`DbPolicy`, `DatabaseDeclaration`) with native CRDs. A migrated service still needs its
+> `DatabaseSecretClaim` resources, the mounted database Secrets, and the removal of its runtime
+> aggregator calls. For the full migration, follow
+> [Onboarding a Service to DBaaS Operator](onboarding.md).
+
 This guide covers the two migrated kinds: `DbPolicy` (now `DatabaseAccessPolicy`) and
 `DatabaseDeclaration` (now `InternalDatabase`).
 
