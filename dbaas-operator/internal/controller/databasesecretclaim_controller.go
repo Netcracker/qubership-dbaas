@@ -58,9 +58,10 @@ import (
 // secretNameIndex is the field index key for DatabaseSecretClaim.Spec.SecretName,
 // used to resolve sibling conflicts in O(1) instead of a full namespace scan.
 const (
-	secretNameIndex      = "spec.secretName"
-	appNameLabel         = "app.kubernetes.io/name"
-	compositeTopologyTTL = 5 * time.Minute
+	secretNameIndex        = "spec.secretName"
+	appNameLabel           = "app.kubernetes.io/name"
+	bgOperatorExcludeLabel = "netcracker.cloud/bg-operator.exclude"
+	compositeTopologyTTL   = 5 * time.Minute
 )
 
 // compositeTopologyCache maps each namespace to the aggregator's composite ID.
@@ -546,6 +547,7 @@ func (r *DatabaseSecretClaimReconciler) updateOwnedSecret(
 	}
 	updated.Labels["app.kubernetes.io/managed-by"] = "dbaas-operator"
 	updated.Labels[appNameLabel] = s.Labels[appNameLabel]
+	updated.Labels[bgOperatorExcludeLabel] = "true"
 
 	if !metav1.IsControlledBy(updated, s) {
 		if err := ctrl.SetControllerReference(s, updated, r.Scheme); err != nil {
@@ -607,6 +609,9 @@ func secretUpToDate(s *dbaasv1.DatabaseSecretClaim, existing *corev1.Secret, des
 		return false
 	}
 	if existing.Labels[appNameLabel] != s.Labels[appNameLabel] {
+		return false
+	}
+	if existing.Labels[bgOperatorExcludeLabel] != "true" {
 		return false
 	}
 	return true
@@ -961,6 +966,7 @@ func (r *DatabaseSecretClaimReconciler) buildOwnedSecret(
 			Labels: map[string]string{
 				"app.kubernetes.io/managed-by": "dbaas-operator",
 				appNameLabel:                   owner.Labels[appNameLabel],
+				bgOperatorExcludeLabel:         "true",
 			},
 		},
 		Type: corev1.SecretTypeOpaque,

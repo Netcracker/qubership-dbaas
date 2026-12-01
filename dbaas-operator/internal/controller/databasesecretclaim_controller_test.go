@@ -216,6 +216,7 @@ var _ = Describe("DatabaseSecretClaim Controller", func() {
 			Expect(secret.OwnerReferences[0].Name).To(Equal(resourceName))
 			Expect(secret.Labels).To(HaveKeyWithValue("app.kubernetes.io/managed-by", "dbaas-operator"))
 			Expect(secret.Labels).To(HaveKeyWithValue("app.kubernetes.io/name", "test-service"))
+			Expect(secret.Labels).To(HaveKeyWithValue("netcracker.cloud/bg-operator.exclude", "true"))
 
 			expectRecordedEvent(fixture.recorder.Events, corev1.EventTypeNormal, EventReasonSecretCreated)
 			expectNoRecordedEvent(fixture.recorder.Events)
@@ -657,6 +658,7 @@ var _ = Describe("DatabaseSecretClaim Controller", func() {
 			Expect(secret.OwnerReferences).To(HaveLen(1))
 			Expect(secret.Labels).To(HaveKeyWithValue("app.kubernetes.io/managed-by", "dbaas-operator"))
 			Expect(secret.Labels).To(HaveKeyWithValue("app.kubernetes.io/name", "test-service"))
+			Expect(secret.Labels).To(HaveKeyWithValue("netcracker.cloud/bg-operator.exclude", "true"))
 
 			expectNoRecordedEvent(fixture.recorder.Events)
 		})
@@ -753,6 +755,50 @@ var _ = Describe("DatabaseSecretClaim Controller", func() {
 			Expect(secret.Data).To(HaveKey("metadata.json"))
 
 			// No rotation event emitted.
+			expectNoRecordedEvent(fixture.recorder.Events)
+		})
+	})
+
+	Context("HTTP 200 — Secret owned by this CR, blue-green exclusion label missing (backfill)", func() {
+		It("rewrites the Secret to add the label but is not a rotation: LastRotatedAt stays nil, no SecretRotated", func() {
+			fixture.statusCode = http.StatusOK
+			fixture.body = successBody()
+
+			ds := &dbaasv1.DatabaseSecretClaim{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      resourceName,
+					Namespace: ns,
+					Labels:    map[string]string{"app.kubernetes.io/name": "test-service"},
+				},
+				Spec: baseSpec(),
+			}
+			Expect(k8sClient.Create(ctx, ds)).To(Succeed())
+
+			_, _, err := reconcileAndFetch()
+			Expect(err).NotTo(HaveOccurred())
+			drainRecordedEvents(fixture.recorder.Events)
+
+			// Simulate a Secret written before the exclusion label existed.
+			secret := &corev1.Secret{}
+			Expect(k8sClient.Get(ctx, types.NamespacedName{Name: secretName, Namespace: ns}, secret)).To(Succeed())
+			delete(secret.Labels, "netcracker.cloud/bg-operator.exclude")
+			Expect(k8sClient.Update(ctx, secret)).To(Succeed())
+
+			got, _, err := reconcileAndFetch()
+			Expect(err).NotTo(HaveOccurred())
+			Expect(got.Status.Phase).To(Equal(dbaasv1.PhaseSucceeded))
+			Expect(got.Status.LastRotatedAt).To(BeNil(),
+				"a label backfill must not advance LastRotatedAt")
+
+			ready := findCondition(got.Status.Conditions, conditionTypeReady)
+			Expect(ready).NotTo(BeNil())
+			Expect(ready.Reason).To(Equal(ReasonSecretUpToDate),
+				"label backfill reports SecretUpToDate, not SecretRotated")
+
+			secret = &corev1.Secret{}
+			Expect(k8sClient.Get(ctx, types.NamespacedName{Name: secretName, Namespace: ns}, secret)).To(Succeed())
+			Expect(secret.Labels).To(HaveKeyWithValue("netcracker.cloud/bg-operator.exclude", "true"))
+
 			expectNoRecordedEvent(fixture.recorder.Events)
 		})
 	})
@@ -1805,8 +1851,9 @@ var _ = Describe("DatabaseSecretClaim Controller — secretUpToDate", func() {
 		return &corev1.Secret{
 			ObjectMeta: metav1.ObjectMeta{
 				Labels: map[string]string{
-					"app.kubernetes.io/managed-by": "dbaas-operator",
-					"app.kubernetes.io/name":       nameLabel,
+					"app.kubernetes.io/managed-by":         "dbaas-operator",
+					"app.kubernetes.io/name":               nameLabel,
+					"netcracker.cloud/bg-operator.exclude": "true",
 				},
 			},
 			Data: data,
@@ -1841,6 +1888,12 @@ var _ = Describe("DatabaseSecretClaim Controller — secretUpToDate", func() {
 
 	It("returns false when the name label drifted", func() {
 		existing := managedSecret(map[string][]byte{"connectionProperties.json": []byte(`{"password":"p1"}`)}, "svc-other")
+		Expect(secretUpToDate(cr, existing, desired)).To(BeFalse())
+	})
+
+	It("returns false when the blue-green exclusion label is missing", func() {
+		existing := managedSecret(map[string][]byte{"connectionProperties.json": []byte(`{"password":"p1"}`)}, "svc-a")
+		delete(existing.Labels, "netcracker.cloud/bg-operator.exclude")
 		Expect(secretUpToDate(cr, existing, desired)).To(BeFalse())
 	})
 })
