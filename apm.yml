@@ -8,6 +8,7 @@ dependencies:
   - Netcracker/qubership-ai-packages/agent-packages/test-authoring
   - Netcracker/qubership-ai-packages/agent-packages/adversarial-code-review
   - ./agent-packages/troubleshoot-dbaas
+  - Netcracker/platform-ci-toolkit/agent-packages/openspec
   mcp: []
 includes: auto
 scripts: {}
