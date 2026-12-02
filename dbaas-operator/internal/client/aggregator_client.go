@@ -26,6 +26,7 @@ import (
 	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -33,11 +34,14 @@ import (
 	"github.com/netcracker/qubership-core-lib-go-error-handling/v3/tmf"
 	"github.com/netcracker/qubership-core-lib-go/v3/context-propagation/baseproviders/xrequestid"
 	"github.com/netcracker/qubership-core-lib-go/v3/context-propagation/ctxhelper"
+	"github.com/netcracker/qubership-core-lib-go/v3/logging"
 	"github.com/netcracker/qubership-core-lib-go/v3/security/tokensource"
 	"github.com/netcracker/qubership-dbaas/dbaas-operator/internal/requestcontext"
 )
 
 const defaultTimeout = 30 * time.Second
+
+var log = logging.GetLogger("dbaas-operator/aggregator-client")
 
 // AggregatorClient is an HTTP client for the dbaas-aggregator REST API.
 // It authenticates in one of two mutually exclusive modes, selected at
@@ -178,7 +182,23 @@ func (c *AggregatorClient) doRequest(
 	if prep != nil {
 		prep(r)
 	}
+	debugEnabled := log.GetLevel() >= logging.LvlDebug
+	if debugEnabled {
+		log.DebugC(ctx, "Sending aggregator request method=%s path=%s query=%q body=%s",
+			method, path, r.QueryParam.Encode(), jsonForLog(body))
+	}
+	start := time.Now()
 	resp, err := r.Execute(method, path)
+	if debugEnabled {
+		switch {
+		case err != nil:
+			log.DebugC(ctx, "Aggregator request failed method=%s path=%s duration=%s error=%v",
+				method, path, time.Since(start), err)
+		default:
+			log.DebugC(ctx, "Received aggregator response method=%s path=%s status=%d duration=%s body=%s",
+				method, path, resp.StatusCode(), time.Since(start), maskJSONPasswords(resp.Body()))
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -186,6 +206,52 @@ func (c *AggregatorClient) doRequest(
 		return resp, nil
 	}
 	return nil, newAggregatorError(resp)
+}
+
+func jsonForLog(body any) string {
+	if body == nil {
+		return "null"
+	}
+	raw, err := json.Marshal(body)
+	if err != nil {
+		return fmt.Sprintf("marshal failed: %v", err)
+	}
+	return maskJSONPasswords(raw)
+}
+
+func maskJSONPasswords(raw []byte) string {
+	if len(raw) == 0 {
+		return "null"
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var v any
+	if err := dec.Decode(&v); err != nil {
+		return string(raw)
+	}
+	maskPasswordValues(v)
+	out, err := json.Marshal(v)
+	if err != nil {
+		return string(raw)
+	}
+	return string(out)
+}
+
+func maskPasswordValues(v any) {
+	switch t := v.(type) {
+	case map[string]any:
+		for k, child := range t {
+			if strings.EqualFold(k, "password") {
+				t[k] = "***"
+				continue
+			}
+			maskPasswordValues(child)
+		}
+	case []any:
+		for _, child := range t {
+			maskPasswordValues(child)
+		}
+	}
 }
 
 // decodeInto unmarshals an aggregator response body into a *T.
