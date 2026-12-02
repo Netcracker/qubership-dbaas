@@ -8,6 +8,10 @@ import (
 	"github.com/netcracker/qubership-core-lib-go/v3/logging"
 )
 
+// Levels above it are only library traces: leader-election renewals, workqueue
+// snapshots, request and response bodies in hex.
+const maxDebugVerbosity = 3
+
 // logrAdapter bridges controller-runtime's logr.LogSink to the project's
 // custom logging.Logger.  controller-runtime verbosity levels: 0 = info,
 // 1+ = debug.
@@ -24,10 +28,10 @@ func newLogrLogger(name string) logr.Logger {
 func (a *logrAdapter) Init(_ logr.RuntimeInfo) {}
 
 func (a *logrAdapter) Enabled(level int) bool {
-	if level > 0 {
-		return a.logger.GetLevel() >= logging.LvlDebug
+	if level == 0 {
+		return true
 	}
-	return true
+	return level <= maxDebugVerbosity && a.logger.GetLevel() >= logging.LvlDebug
 }
 
 func (a *logrAdapter) Info(level int, msg string, keysAndValues ...any) {

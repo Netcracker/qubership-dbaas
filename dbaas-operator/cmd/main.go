@@ -98,6 +98,9 @@ func main() {
 	logrLogger := newLogrLogger("dbaas-operator")
 	ctrl.SetLogger(logrLogger)
 	klog.SetLogger(logrLogger)
+	for _, name := range []string{"context-manager", "accept-language", "x-request-id"} {
+		logging.GetLogger(name).SetLevel(logging.LvlInfo)
+	}
 
 	// The manager HTTP listener hosts /metrics; the operator exposes no
 	// application endpoint of its own.
