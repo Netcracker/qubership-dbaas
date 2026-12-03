@@ -8,6 +8,14 @@ You have existing logical databases in some physical database. These databases a
 some valuable data. Your goal and desire is to have the databases with these data located in a different cluster
 (physical database). In other words, perform data migration from one physical database to another.
 
+# Solution
+
+Solution is based on recreating new databases in a new physical database this approach doesn't support data migration.
+If you want to move logical databases with its data together read
+about [Backup and Restore V2](./Backup%20and%20Restore%20V2.md).
+Further approach considers a new database with different database name, username, password but will
+have the same settings and classifier as an original database.
+
 # Requirements
 
 1. You must
@@ -18,11 +26,6 @@ some valuable data. Your goal and desire is to have the databases with these dat
    environments of dbaas-adapter;
 3. Have access to physical database to migrate data manually.
 4. DBaaS-aggregator 3.11 or higher version.
-
-# Solution
-
-Solution is based on recreating new databases in a new physical database. A new database will have a different database
-name, username, password but will have the same settings and classifier as an original database.
 
 ## 1. Collect list of databases
 

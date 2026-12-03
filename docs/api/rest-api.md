@@ -1041,11 +1041,12 @@ If classifier is not passed then all passwords of databases in the namespace and
 ### Recreate database with existing classifier
 Recreate existing database with same classifier in the same physicalDb or in another. 
 The API can be useful if you want to migrate associated with microservice logical db to another 
-physical database. So, DbaaS creates a new empty database. After it, you will get a new connection 
-and can perform a migration. Pay attention, each request will produce a new database even if the 
-database was previously recreated. So, if your response contains unsuccessful databases you must 
-leave only these databases in the request. Otherwise successful databases will be recreated again. 
-The previous database is not deleted but is marked as archived.
+physical database. So, DbaaS creates a new empty database. After it, you will get a new connection
+and can perform a migration. First of all, you should scale down all pods in your project for data consistency. Pay
+attention,
+each request will produce a new database even if the database was previously recreated. So, if your
+response contains unsuccessful databases you must leave only these databases in the request.
+Otherwise, successful databases will be recreated again. The previous database is not deleted but is marked as archived.
 
 * **URI:**  `POST {dbaas_host}/api/v3/dbaas/namespaces/{namespace}/databases/recreate`
 * **Headers:**  
@@ -3704,15 +3705,17 @@ it will not be added.
 
 * **Success Response:**
 
-| HTTP Code | Description         | Schema |
-|-----------|---------------------|--------|
-| **200**   | Migration completed | string |
+| HTTP Code | Description                                                                                    | Schema                                              |
+|-----------|------------------------------------------------------------------------------------------------|-----------------------------------------------------|
+| **200**   | Migration completed. Response is a map where key is database type and value is MigrationResult | < string, [MigrationResult](#migrationresult) > map |
 
 * **Error Response:**
 
-| HTTP Code | Description                     | Schema |
-|-----------|---------------------------------|--------|
-| **500**   | Internal error during migration | string |
+| HTTP Code | Description                                                                                                                   | Schema                                              |
+|-----------|-------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|
+| **400**   | The request was invalid or cannot be served. Response is a [TMF error](#tmferrorresponse)                                     | [TmfErrorResponse](#tmferrorresponse)               |
+| **409**   | There are some conflicts detected during migration. Response is a map where key is database type and value is MigrationResult | < string, [MigrationResult](#migrationresult) > map |
+| **500**   | Internal error during migration. Response is a map where key is database type and value is MigrationResult                    | < string, [MigrationResult](#migrationresult) > map |
 
 * **Sample call**
 
@@ -3787,16 +3790,17 @@ database's field `physicalDBId` will be either taken from request or resolved au
 
 * **Success Response:**
 
-| HTTP Code | Description                                                                                    | Schema                              |
-|-----------|------------------------------------------------------------------------------------------------|-------------------------------------|
-| **200**   | Migration completed. Response is a map where key is database type and value is MigrationResult | [MigrationResult](#migrationresult) |
+| HTTP Code | Description                                                                                    | Schema                                              |
+|-----------|------------------------------------------------------------------------------------------------|-----------------------------------------------------|
+| **200**   | Migration completed. Response is a map where key is database type and value is MigrationResult | < string, [MigrationResult](#migrationresult) > map |
 
 * **Error Response:**
 
-| HTTP Code | Description                                                                                                                   | Schema                              |
-|-----------|-------------------------------------------------------------------------------------------------------------------------------|-------------------------------------|
-| **409**   | There are some conflicts detected during migration. Response is a map where key is database type and value is MigrationResult | [MigrationResult](#migrationresult) |
-| **500**   | Internal error during migration. Response is a map where key is database type and value is MigrationResult                    | [MigrationResult](#migrationresult) |
+| HTTP Code | Description                                                                                                                   | Schema                                              |
+|-----------|-------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|
+| **400**   | The request was invalid or cannot be served. Response is a [TMF error](#tmferrorresponse)                                     | [TmfErrorResponse](#tmferrorresponse)               |
+| **409**   | There are some conflicts detected during migration. Response is a map where key is database type and value is MigrationResult | < string, [MigrationResult](#migrationresult) > map |
+| **500**   | Internal error during migration. Response is a map where key is database type and value is MigrationResult                    | < string, [MigrationResult](#migrationresult) > map |
 
 * **Sample call**
 
@@ -5504,13 +5508,13 @@ Request to add database to registration
 | **type**  <br>*required*               | The type of database, for example postgresql or mongodb.                                                                                                                                                               | string                 |
 ### MigrationResult
 
-| Name                               | Schema                                                      |
-|------------------------------------|-------------------------------------------------------------|
-| **conflicted**  <br>*optional*     | < string > array                                            |
-| **failed**  <br>*optional*         | < string > array                                            |
-| **failureReasons**  <br>*optional* | < string > array                                            |
-| **migrated**  <br>*optional*       | < string > array                                            |
-| **migratedDbInfo**  <br>*optional* | < [DatabaseResponseListCP](#databaseresponselistcp) > array |
+| Name                               | Schema                                                      | Description                                                                                                         |
+|------------------------------------|-------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| **conflicted**  <br>*optional*     | < string > array                                            | Names of the databases that were not registered because a database with the same classifier and type already exists |
+| **failed**  <br>*optional*         | < string > array                                            | Names of the databases that could not be registered                                                                 |
+| **failureReasons**  <br>*optional* | < string > array                                            | Descriptions of why the failed databases could not be registered                                                    |
+| **migrated**  <br>*optional*       | < string > array                                            | Names of the databases that were registered                                                                         |
+| **migratedDbInfo**  <br>*optional* | < [DatabaseResponseListCP](#databaseresponselistcp) > array | Details of the databases that were registered                                                                       |
 
 ### DatabaseResponseListCP
 
