@@ -8,6 +8,14 @@ You have existing logical databases in some physical database. These databases a
 some valuable data. Your goal and desire is to have the databases with these data located in a different cluster
 (physical database). In other words, perform data migration from one physical database to another.
 
+# Solution
+
+Solution is based on recreating new databases in a new physical database this approach doesn't support data migration.
+If you want to move logical databases with its data together read
+about [Backup and Restore V2](./Backup%20and%20Restore%20V2.md).
+Further approach considers a new database with different database name, username, password but will
+have the same settings and classifier as an original database.
+
 # Requirements
 
 1. You must
@@ -19,16 +27,11 @@ some valuable data. Your goal and desire is to have the databases with these dat
 3. Have access to physical database to migrate data manually.
 4. DBaaS-aggregator 3.11 or higher version.
 
-# Solution
-
-Solution is based on recreating new databases in a new physical database. A new database will have a different database
-name, username, password but will have the same settings and classifier as an original database.
-
 ## 1. Collect list of databases
 
 The first step, you should collect classifiers and types of logical databases which you want to recreate in another
 physDb. To do this, you can use a [List of all databases](../api/rest-api.md#list-of-all-databases) API to get list of
-databases in a specific namespace. You have to use CLUSTER_DBA credentials for calling this API.
+databases in a specific namespace. You have to use `CLUSTER_DBA` credentials for calling this API.
 
 After databases have been received, you should copy and save classifiers and connection properties of databases that
 should be recreated in another physDB. You will need these data in the following steps.
@@ -43,7 +46,7 @@ between databases.
 The next step is create an empty database in a new physical database. Also, new connections must be updated in DBaaS
 Aggregator. For these purposes you can use
 a [Recreate database with existing classifier](../api/rest-api.md#recreate-database-with-existing-classifier) API. This API
-requires DB_EDITOR credentials and list of classifiers which were collected in the first step. Request body looks like
+requires `DB_EDITOR` credentials and list of classifiers which were collected in the first step. Request body looks like
 this:
 
 ```json

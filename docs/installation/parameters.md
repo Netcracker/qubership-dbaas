@@ -279,7 +279,7 @@ Note: Only valid for deployments in Kubernetes.
 |---------|-----------------------------------------------------|
 | false   | Set to true if need to enable read-only file system |
 
-### DBAAS_BACKUP_RESTORE_CHECK_LOCK_TIMEOUT
+#### DBAAS_BACKUP_RESTORE_CHECK_LOCK_TIMEOUT
 
 Specifies the amount of time the lock should be kept in case the executing node dies for the backup restore operation.
 Set the duration according to the ISO 8601 standard
@@ -288,7 +288,7 @@ Set the duration according to the ISO 8601 standard
 |---------|--------------------------------------------------------------------------------------------------------------------------|
 | PT10M   | Increasing this value will result in the backup/restore lock being held for a longer time if the node crashes or freezes |
 
-### DBAAS_BACKUP_RESTORE_CHECK_INTERVAL
+#### DBAAS_BACKUP_RESTORE_CHECK_INTERVAL
 
 Specifies the interval between requests to adapters for backup or restore status during an asynchronous process.
 
@@ -296,7 +296,7 @@ Specifies the interval between requests to adapters for backup or restore status
 |---------|--------------------------------------------------------------------------------------------------------------|
 | 1m      | Decrease the default value if you're creating a big count of small backups and want to decrease waiting time |
 
-### DBAAS_BACKUP_RESTORE_CHECK_ATTEMPTS
+#### DBAAS_BACKUP_RESTORE_CHECK_ATTEMPTS
 
 Specifies the max number of attempts to request adapters for backup or restore status during an asynchronous process.
 
@@ -304,7 +304,7 @@ Specifies the max number of attempts to request adapters for backup or restore s
 |---------|----------------------------------------------------------------------------------------------------------------------------------|
 | 20      | Increase if the adapters are working correctly, but slowly, and do not have time to finish backups/restores in the allotted time |
 
-### DBAAS_BACKUP_RESTORE_RETRY_DELAY_SECONDS
+#### DBAAS_BACKUP_RESTORE_RETRY_DELAY_SECONDS
 
 Specifies the delay between retries of requesting adapter in seconds if the previous attempt was failed.
 
@@ -312,7 +312,7 @@ Specifies the delay between retries of requesting adapter in seconds if the prev
 |---------|---------------------------------------------------|
 | 3       | Increase it if there are serious network problems |
 
-### DBAAS_BACKUP_RESTORE_RETRY_ATTEMPTS
+#### DBAAS_BACKUP_RESTORE_RETRY_ATTEMPTS
 
 Specifies the max number of retries to request adapter for backup or restore if the previous attempt failed.
 
@@ -589,9 +589,9 @@ MONGO_HOST should be reachable from DBaaS Aggregator, where Mongo database clust
 DBaaS Aggregator would store in Mongo databases registration, information about backups etc.
 
 Without Mongo, DBaaS Aggregator with versions < 3.0.0 would not work. In versions with 3.0.0 - 3.8.0 they are needed to
-perform migration (if `MONGO_HOST` is presented and migration to PostgreSQL is not performed then it will be) and since
-3.8.0 these parameters are deleted. So if you want to update DBaaS Aggregator from 2.x to 3.8.x or lastest you should do
-it through the intermediate version 3.0.0 - 3.7.0.
+perform migration (if `MONGO_HOST` is presented and migration to PostgreSQL is not performed then it will be). These
+parameters are deprecated since 3.8.0, and 3.22.0 removes them from the chart. So if you want to update DBaaS
+Aggregator from 2.x to 3.8.x or later you should do it through the intermediate version 3.0.0 - 3.7.0.
 
 The rest are credentials to create database in MongoDB, where DBaaS Aggregator would store data.
 
@@ -608,7 +608,7 @@ fails - installation would be failed.
 
 | Parameter                                                          | Default                                                                                                                                                                | Recommended                                                                                                                                                                                                                                                                                                                                               | 
 |--------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| MONGO_HOST                                                         | <p>You need to specify the parameter if you need to perform migration procedure. If you do not have MongoDB you should not pass this parameter                         | This parameter is deprecated and is only needed for migration procedure from MongoDB to postgresql. In the next major release it will be deleted                                                                                                                                                                                                          | 
+| MONGO_HOST                                                         | <p>You need to specify the parameter if you need to perform migration procedure. If you do not have MongoDB you should not pass this parameter                         | This parameter is deprecated and is only needed for migration procedure from MongoDB to postgresql. Removed in 3.22.0                                                                                                                                                                                                                                     | 
 | <p>MONGO_DBAAS_AUTH_DB <p>MONGO_DBAAS_USER <p>MONGO_DBAAS_PASSWORD | <p>MONGO_DBAAS_AUTH_DB = **admin** <p>MONGO_DBAAS_USER = **dbaas** <p>MONGO_DBAAS_PASSWORD = **None**                                                                  | When installing DBaaS you need to define where it would store data. It's required for DBaaS to be able to reach Mongo database from it's container. <p>When you know where MongoDB is located, you need to define what's credentials of DBaaS user has been used during installation of Mongo cluster and use them during this installation               | 
 | DBAAS_MONGO_DATABASE                                               | <p>**dbaas** <p>You should change it if you are deploying more than one DBaaS aggregators storing their data in this Mongo cluster and want their data to be separated | When installing DBaaS you need to define if there is another DBaaS already installed in same cloud, check what's Mongo cluster it configured to use and if some DBaaS already stores data in same Mongo cluster in default logical database, you need to change this name to avoid conflicts. If you miss this change, the results could be unpredictable |
 

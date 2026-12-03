@@ -2165,37 +2165,43 @@
         }
       },
       "MigrationResult": {
+        "description": "The result of the databases registration for one database type",
         "type": "object",
         "properties": {
           "migrated": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Names of the databases that were registered"
           },
           "migratedDbInfo": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DatabaseResponseV3ListCP"
-            }
+            },
+            "description": "Details of the databases that were registered"
           },
           "conflicted": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Names of the databases that were not registered because a database with the same classifier and type already exists"
           },
           "failed": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Names of the databases that could not be registered"
           },
           "failureReasons": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "Descriptions of why the failed databases could not be registered"
           }
         }
       },
@@ -3551,7 +3557,7 @@
           "order": {
             "type": "integer",
             "format": "int64",
-            "description": "Inside namespace+type domain, order defines which rule would be used first. Thelesser order takes precedence. The order is optional; if not specified then the maximum over namespace+type domain would be calculated."
+            "description": "Inside namespace+type domain, order defines which rule would be used first. The greater order takes precedence. The order is optional; if not specified then the maximum over namespace+type domain would be calculated."
           },
           "type": {
             "type": "string",
@@ -6973,6 +6979,7 @@
           "Migration controller"
         ],
         "requestBody": {
+          "description": "List of databases to register",
           "content": {
             "application/json": {
               "schema": {
@@ -6987,33 +6994,50 @@
         },
         "responses": {
           "200": {
-            "description": "Migration completed",
+            "description": "Migration completed. Response is a map where key is database type and value is MigrationResult",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/MigrationResult"
                 }
               }
             }
           },
-          "500": {
-            "description": "Internal error during migration",
+          "400": {
+            "description": "The request was invalid or cannot be served",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/TmfErrorResponse"
                 }
               }
             }
           },
           "401": {
-            "description": "Not Authorized"
+            "description": "Authentication is required and has failed or has not been provided"
           },
           "403": {
-            "description": "Not Allowed"
+            "description": "The request was valid, but the server is refusing action"
           },
-          "400": {
-            "description": "Bad Request"
+          "409": {
+            "description": "There are some conflicts detected during migration. Response is a map where key is database type and value is MigrationResult",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationResult"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error during migration. Response is a map where key is database type and value is MigrationResult",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationResult"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -7033,6 +7057,7 @@
           "Migration controller"
         ],
         "requestBody": {
+          "description": "List of databases to register with user creation",
           "content": {
             "application/json": {
               "schema": {
@@ -7056,6 +7081,22 @@
               }
             }
           },
+          "400": {
+            "description": "The request was invalid or cannot be served",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TmfErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required and has failed or has not been provided"
+          },
+          "403": {
+            "description": "The request was valid, but the server is refusing action"
+          },
           "409": {
             "description": "There are some conflicts detected during migration. Response is a map where key is database type and value is MigrationResult",
             "content": {
@@ -7075,15 +7116,6 @@
                 }
               }
             }
-          },
-          "401": {
-            "description": "Not Authorized"
-          },
-          "403": {
-            "description": "Not Allowed"
-          },
-          "400": {
-            "description": "Bad Request"
           }
         },
         "security": [

@@ -11,7 +11,7 @@ it is required to create and use a new users during the database registration.
 
 ***With user creation*** API also supports:
 
-- Physical database id autodiscovery based on dbHost request field. Physical database id may be discovered by it's host
+- Physical database id autodiscovery based on dbHost request field. Physical database id may be discovered by its host
   value. Host must be in format: <service-name>.<namespace>, e.g.: pg-patroni.postgresql-dev
 - Registering external logical databases as internal. If logical database was previously registered as external it may
   be moved to internal databases with this API. New credentials will be generated.
