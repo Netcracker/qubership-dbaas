@@ -26,7 +26,7 @@ DBAAS_PROXY_MEMORY_LIMIT: 128Mi
 # ── TCP proxy (data plane) ─────────────────────────────────────────────────────────────────────
 # HAProxy in TCP mode, carrying the application's database traffic. It owns the live sessions, and
 # DBaaS Proxy terminates them through the admin port.
-TCP_PROXY_IMAGE: haproxy:3.5-alpine@sha256:c49207cb4cfd729de86c94eeca864d1fcf3982ad3ca4eebd31dff6f81443b800
+TCP_PROXY_IMAGE: haproxy:3.5-alpine@sha256:3a59e9cdcd338d3281c2af5e0382cf3ac887c1b8f478685b8ffb4980dd36c785
 TCP_PROXY_PULL_POLICY: IfNotPresent
 TCP_PROXY_SERVICE_NAME: tcp-proxy
 # UID of the haproxy user in the official image. Pin it explicitly: runAsNonRoot cannot verify the
