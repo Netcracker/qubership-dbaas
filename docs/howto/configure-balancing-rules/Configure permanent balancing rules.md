@@ -56,13 +56,13 @@ database `core-postgresql-11`.
 
 `dbType` is the type of the physical database, not a database product name that a project picks: it must read the same
 as the type under which the physical database is registered. `physicalDatabaseId` is the ID of the physical database;
-to find it, see [List registered physical databases](../api/rest-api.md#list-registered-physical-databases).
+to find it, see [List registered physical databases](../../api/rest-api.md#list-registered-physical-databases).
 `namespaces` are business namespaces that need no resources of their own.
 
 ## Create or change a rule
 
 Send the array to the
-[add permanent namespace balancing rule](../api/rest-api.md#add-permanent-namespace-balancing-rule) endpoint. A
+[add permanent namespace balancing rule](../../api/rest-api.md#add-permanent-namespace-balancing-rule) endpoint. A
 namespace may appear once per `dbType` in one request. A request that lists the same namespace twice for one `dbType`
 is rejected as a whole, even when both objects name the same `physicalDatabaseId`. A later request with the same
 namespace and `dbType` replaces the rule instead of adding another one, so the last value you send decides the
@@ -70,10 +70,11 @@ placement. Removing a namespace from the request does not delete its rule: use t
 
 ## Read and delete
 
-- The [get permanent namespace balancing rule](../api/rest-api.md#get-permanent-namespace-balancing-rule) endpoint lists
+- The [get permanent namespace balancing rule](../../api/rest-api.md#get-permanent-namespace-balancing-rule) endpoint
+  lists
   the applied rules grouped by physical database, so one object holds every namespace that the same physical database
   serves. To narrow the result to one namespace, pass its name in the `namespace` query parameter.
-- The [delete permanent namespace balancing rule](../api/rest-api.md#delete-permanent-namespace-balancing-rule)
+- The [delete permanent namespace balancing rule](../../api/rest-api.md#delete-permanent-namespace-balancing-rule)
   endpoint removes rules by namespace. With `dbType` it removes only the rules of that type; without `dbType` it removes
   every permanent rule of the listed namespaces, including those that a deployment parameter created for a project in
   them.
@@ -88,4 +89,4 @@ carries the global flag and fails to find the one it names. Delete the rule, or 
 
 An on namespace rule and an on microservice rule each outrank a permanent rule, so a project can override the
 administrator's placement from inside its own namespace. See
-[which rule applies](../FAQ/DbaaS%20Rules.md#which-rule-applies).
+[which rule applies](../../FAQ/DbaaS%20Rules.md#which-rule-applies).

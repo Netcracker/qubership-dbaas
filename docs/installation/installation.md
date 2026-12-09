@@ -125,7 +125,7 @@ The namespace label does not install Istio. On a cluster without the Istio Ambie
 
 #### Configure disaster recovery
 
-To configure disaster recovery for DBaaS read the following [documentation](../howto/Configure%20disaster%20recovery.md)
+To configure disaster recovery for DBaaS read the following [documentation](Configure%20disaster%20recovery.md)
 
 #### Multiple Physical Databases
 

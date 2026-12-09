@@ -13,17 +13,17 @@ Starting from v3 API DBaaS version, classifier has specific structure
 ```json
 "classifier":{
   "tenantId": "id",
-  //mandatory if you use tenant scope
+  // mandatory if you use tenant scope
   "microserviceName": "name",
-  //mandatory
+  // mandatory
   "scope": "tenant"
   or
   "service",
-  //mandatory
+  // mandatory
   "namespace": "namespace"
-  //mandatory
+  // mandatory
   "customKeys": {
-    //optional
+    // optional
     "<key>": "<value>"
   }
 }

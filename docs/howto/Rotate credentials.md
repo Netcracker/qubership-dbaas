@@ -12,7 +12,7 @@ On the following picture every number is a different credential.
 - [6. DBaaS Adapter -> DBaaS Aggregator](#6-dbaas-adapter---dbaas-aggregator)
 - [7. Public clouds](#7-public-clouds)
 
-# 1. Microservice → DB
+# 1. Microservice -> DB
 
 ## Role
 
@@ -43,7 +43,7 @@ Please note that you need to invoke the password-changing API for each type of d
 
 Restart microservice.
 
-# 2. DBaaS Aggregator → DBaaS Adapter
+# 2. DBaaS Aggregator -> DBaaS Adapter
 
 ## Role
 
@@ -72,7 +72,7 @@ of specific physical DB for details.
 1) Redeploy the physical database in update mode;
 2) Restart DBaaS Adapter pod in order to attach a new credentials.
 
-# 3. DBaaS Aggregator → PG
+# 3. DBaaS Aggregator -> PG
 
 ## Role
 
@@ -127,7 +127,7 @@ Credentials are stored in a Kubernetes secret: `dbaas-storage-credentials`.
 1) Redeploy DBaaS Aggregator to use new password value from secret;
 2) Restart DBaaS Aggregator pod if it was not restarted during redeploy.
 
-# 4. Backup application → DBaaS Aggregator
+# 4. Backup application -> DBaaS Aggregator
 
 ## Role
 
@@ -159,7 +159,7 @@ Credentials used by some application to perform backup of application databases.
 1) Redeploy DBaaS Aggregator and backup application in update mode;
 2) Restart DBaaS Aggregator pod if it was not restarted during redeploy.
 
-# 5. DBaaS Adapter → DB
+# 5. DBaaS Adapter -> DB
 
 ## Role
 
@@ -190,7 +190,7 @@ configuration parameters.
 2) Redeploy the physical database in update mode;
 3) Restart DBaaS Adapter pod, if it was not restarted during redeploy, in order to attach the new credentials.
 
-# 6. DBaaS Adapter → DBaaS Aggregator
+# 6. DBaaS Adapter -> DBaaS Aggregator
 
 ## Role
 

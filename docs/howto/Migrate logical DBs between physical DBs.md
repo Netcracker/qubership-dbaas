@@ -10,7 +10,7 @@ some valuable data. Your goal and desire is to have the databases with these dat
 
 # Solution
 
-Solution is based on recreating new databases in a new physical database this approach doesn't support data migration.
+The solution recreates the databases in a new physical database. This approach does not support data migration.
 If you want to move logical databases with its data together read
 about [Backup and Restore V2](./Backup%20and%20Restore%20V2.md).
 Further approach considers a new database with different database name, username, password but will

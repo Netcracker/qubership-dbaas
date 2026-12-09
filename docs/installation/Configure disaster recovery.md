@@ -54,4 +54,4 @@ to `replicator-dc1` and `{{ replicator.namespace.dc2 }}` will be replaced to `re
 
 Set `DR_MANAGEABLE` to `true` in the DBaaS deployment parameters. Without this parameter, together with the Role and
 RoleBinding above, DBaaS is not replicated to the second cluster.
-See [DR_MANAGEABLE](../installation/parameters.md#dr_manageable) for details.
+See [DR_MANAGEABLE](parameters.md#dr_manageable) for details.

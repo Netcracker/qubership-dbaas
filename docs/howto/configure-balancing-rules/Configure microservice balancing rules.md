@@ -7,12 +7,12 @@ microservices, whatever the namespace rules or the default physical database.
 ## Before you start
 
 A microservice rule selects a physical database only for databases whose classifier contains `microserviceName`, which
-is mandatory; see [Classifier](../api/rest-api.md#classifier).
+is mandatory; see [Classifier](../../api/rest-api.md#classifier).
 
 The rule names a label, and the physical database has to carry that label before you create the rule. To add it, follow
 the installation notes of the database cluster that provides the physical database, and then find the label among the
 registered physical databases with
-[List registered physical databases](../api/rest-api.md#list-registered-physical-databases).
+[List registered physical databases](../../api/rest-api.md#list-registered-physical-databases).
 
 ## Parameter format
 
@@ -65,7 +65,7 @@ request is rejected.
 ## Applying the parameter
 
 DBaaS does not read this parameter. By default, it is read and applied by the **Cloud Core** application, which sends
-the value to the [on microservice physDb balancing rule](../api/rest-api.md#on-microservice-physdb-balancing-rule)
+the value to the [on microservice physDb balancing rule](../../api/rest-api.md#on-microservice-physdb-balancing-rule)
 endpoint. See the [Cloud Core DBaaS script][core-impl] for the conversion.
 
 A project that does not run Cloud Core must send the same request itself. Without such an implementation the parameter
@@ -76,7 +76,7 @@ has no effect.
 ## Create or change a rule
 
 The parameter creates the rules of the listed microservices. To change a rule of a running namespace, call the
-[on microservice physDb balancing rule](../api/rest-api.md#on-microservice-physdb-balancing-rule) endpoint.
+[on microservice physDb balancing rule](../../api/rest-api.md#on-microservice-physdb-balancing-rule) endpoint.
 
 A request replaces the previous one, so the last value you send decides the placement. A microservice that the last
 request no longer lists gets its new logical databases from the physical database that the namespace rule or the
@@ -84,11 +84,11 @@ global flag gives it. The databases already created stay where they are.
 
 ## Read and delete
 
-The [get on microservice physical database balancing rules](../api/rest-api.md#get-on-microservice-physical-database-balancing-rules)
+The [get on microservice physical database balancing rules](../../api/rest-api.md#get-on-microservice-physical-database-balancing-rules)
 endpoint lists the rules of a namespace. To remove microservices from a rule, send a request without them: the rules
 of the remaining microservices stay, and the ones you left out stop applying.
 
 ## Which rule wins
 
 An on microservice rule outranks the on namespace and permanent rules of the namespace, whatever their `order`. See
-[which rule applies](../FAQ/DbaaS%20Rules.md#which-rule-applies).
+[which rule applies](../../FAQ/DbaaS%20Rules.md#which-rule-applies).
