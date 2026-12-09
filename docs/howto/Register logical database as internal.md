@@ -32,22 +32,15 @@ Request body:
 
 ```json
 [{
-  "classifier": {                  // composite database key. Must be in v3 format, required
-    "scope": "tenant"
-    or
-    "service",
-    // mandatory
-    "tenantId": "<id>",
-    // mandatory if you use tenant scope
-    "microserviceName": "<name>",
-    // mandatory
-    "namespace": "<namespace>"
-    // mandatory
-    "custom_keys": <>
-    // optional
+  "classifier": {                   // composite database key. Must be in v3 format, required
+    "scope": "tenant" or "service", // mandatory
+    "tenantId": "<id>",             // mandatory if you use tenant scope
+    "microserviceName": "<name>",   // mandatory
+    "namespace": "<namespace>"      // mandatory
+    "custom_keys": <>               // optional
 },
-  "connectionProperties": [{  // required. Each database type has own connection properties structure
-      "role": "",             // required
+  "connectionProperties": [{        // required. Each database type has own connection properties structure
+      "role": "",                   // required
       ...
     },
     ...
