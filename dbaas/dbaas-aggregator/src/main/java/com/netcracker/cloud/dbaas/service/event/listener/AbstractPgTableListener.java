@@ -44,7 +44,11 @@ public abstract class AbstractPgTableListener implements Runnable {
                     for (org.postgresql.PGNotification notification : notifications) {
                         log.debug("got event from pg table {}. Record id = {}", tableName(), notification.getParameter());
                         UUID id = UUID.fromString(notification.getParameter());
-                        QuarkusTransaction.joiningExisting().run(() -> reloadH2Cache(id));
+                        QuarkusTransaction.joiningExisting().call(() -> {
+                            takeTransactionConnection();
+                            reloadH2Cache(id);
+                            return null;
+                        });
                     }
                 }
                 // don't remove! This select is needed to support pg connectivity.
@@ -78,6 +82,13 @@ public abstract class AbstractPgTableListener implements Runnable {
                 log.debug("got an error during pg notifying or reloading h2 cache", ex);
             }
         }
+    }
+
+    // reloadH2Cache holds DBAAS_REPOSITORIES_MUTEX while it reads from PostgreSQL. The transaction keeps the connection
+    // taken here until it ends, so that read does not wait for the pool under the mutex.
+    // Nothing in reloadH2Cache may open a new PostgreSQL transaction: it would take a second connection.
+    private void takeTransactionConnection() throws SQLException {
+        dataSource.getConnection().close();
     }
 
     protected void establishConnection(Connection conn) throws SQLException {
