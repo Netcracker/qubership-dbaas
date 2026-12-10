@@ -3,17 +3,17 @@ module github.com/netcracker/qubership-dbaas/test-apps/go-test-app-service
 go 1.27.1
 
 require (
-	github.com/netcracker/qubership-core-lib-go-dbaas-base-client/v3 v3.9.0
-	github.com/netcracker/qubership-core-lib-go-dbaas-postgres-client/v4 v4.6.0
-	github.com/netcracker/qubership-core-lib-go/v3 v3.16.0
+	github.com/netcracker/qubership-core-lib-go-dbaas-base-client/v3 v3.9.1
+	github.com/netcracker/qubership-core-lib-go-dbaas-postgres-client/v4 v4.6.1
+	github.com/netcracker/qubership-core-lib-go/v3 v3.16.1
 	github.com/uptrace/bun v1.3.0
 )
 
 require (
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
-	github.com/go-pkgz/expirable-cache/v3 v3.2.0 // indirect
+	github.com/go-pkgz/expirable-cache/v3 v3.2.1 // indirect
 	github.com/go-viper/mapstructure/v2 v2.4.0 // indirect
-	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/pgx/v5 v5.13.0 // indirect
