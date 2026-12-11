@@ -213,20 +213,24 @@ public class DatabaseDbaasRepositoryImpl implements DatabaseDbaasRepository {
     public void reloadH2Cache() {
         log.debug("reload Database h2");
         List<Database> foundDatabases = databasesRepository.listAll();
-        h2DatabaseRepository.deleteAll();
-        h2DatabaseRepository.flush();
-        h2DatabaseRepository.merge(foundDatabases.stream().map(Database::asH2Entity).toList());
-        h2DatabaseRepository.flush();
+        synchronized (getMutex()) {
+            h2DatabaseRepository.deleteAll();
+            h2DatabaseRepository.flush();
+            h2DatabaseRepository.merge(foundDatabases.stream().map(Database::asH2Entity).toList());
+            h2DatabaseRepository.flush();
+        }
     }
 
     public void reloadH2Cache(UUID databaseId) {
         log.debug("reload in h2 database with id= {}", databaseId);
         Optional<Database> database = databasesRepository.findByIdOptional(databaseId);
-        safeDeleteAndFlushDatabase(databaseId);
-        database.ifPresent(value -> QuarkusTransaction.requiringNew().run(() -> {
-            log.debug("save in h2 database= {}", value);
-            h2DatabaseRepository.merge(value.asH2Entity());
-        }));
+        synchronized (getMutex()) {
+            safeDeleteAndFlushDatabase(databaseId);
+            database.ifPresent(value -> QuarkusTransaction.requiringNew().run(() -> {
+                log.debug("save in h2 database= {}", value);
+                h2DatabaseRepository.merge(value.asH2Entity());
+            }));
+        }
     }
 
     private <T> T doGet(Callable<T> action, Function<Exception, T> rollback) {

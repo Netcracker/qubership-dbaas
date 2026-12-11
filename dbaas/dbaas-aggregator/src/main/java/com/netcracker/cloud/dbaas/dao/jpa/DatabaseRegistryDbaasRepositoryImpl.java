@@ -290,18 +290,20 @@ public class DatabaseRegistryDbaasRepositoryImpl implements DatabaseRegistryDbaa
     public void reloadDatabaseRegistryH2Cache(UUID databaseRegistryId) {
         log.debug("reload in h2 databaseRegistry with id= {}", databaseRegistryId);
         Optional<DatabaseRegistry> databaseRegistry = databaseRegistryRepository.findByIdOptional(databaseRegistryId);
-        safeDeleteAndFlushDatabaseRegistry(databaseRegistryId);
-        databaseRegistry.ifPresent(value -> QuarkusTransaction.requiringNew().run(() -> {
-            log.debug("save in h2 databaseRegistry= {}", value);
-            h2DatabaseRepository.findByIdOptional(value.getDatabase().getId()).ifPresentOrElse(
-                    db -> {
-                        db.getDatabaseRegistry().add(value.asH2Entity(db));
-                        h2DatabaseRepository.merge(db);
-                    },
-                    () -> h2DatabaseRepository.merge(value.getDatabase().asH2Entity())
-            );
-        }));
-        log.info("finished reload in databaseregistry with id = {}", databaseRegistryId);
+        synchronized (getMutex()) {
+            safeDeleteAndFlushDatabaseRegistry(databaseRegistryId);
+            databaseRegistry.ifPresent(value -> QuarkusTransaction.requiringNew().run(() -> {
+                log.debug("save in h2 databaseRegistry= {}", value);
+                h2DatabaseRepository.findByIdOptional(value.getDatabase().getId()).ifPresentOrElse(
+                        db -> {
+                            db.getDatabaseRegistry().add(value.asH2Entity(db));
+                            h2DatabaseRepository.merge(db);
+                        },
+                        () -> h2DatabaseRepository.merge(value.getDatabase().asH2Entity())
+                );
+            }));
+            log.info("finished reload in databaseregistry with id = {}", databaseRegistryId);
+        }
     }
 
     public List<DatabaseRegistry> findAllVersionedDatabaseRegistries(String namespace) {
