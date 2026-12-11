@@ -13,7 +13,6 @@ This documentation presents the REST API for the “Database as a Service” (DB
 * Overview: [what DBaaS is and how it is built](./docs/Overview.md)
 * Installation notes: [installation note.md](./docs/installation/installation.md)
 * List of supported APIs: [rest-api docs](docs/api/rest-api.md)
-* Information about DBaaS features: https://perch.qubership.org/display/CLOUDCORE/DbaaS+Features 
 
 ## Tech Stack
 * `dbaas-aggregator` — Java, Quarkus, Hibernate ORM Panache, Flyway, PostgreSQL

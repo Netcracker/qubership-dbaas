@@ -716,7 +716,7 @@
           "classifier": {
             "type": "object",
             "additionalProperties": {},
-            "description": "Database composite identify key. See details in https://perch.qubership.org/display/CLOUDCORE/DbaaS+Database+Classifier"
+            "description": "Classifier is the key that identifies the logical database."
           },
           "originService": {
             "type": "string",
@@ -976,7 +976,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The list of identifiers of initial scripts which should be executed in the adapter. Deprecated in v1 and v2, will be removed in v3. For more info visit https://perch.qubership.org/display/CLOUDCORE/How+to+remove+initScriptIdentifiers+parameter",
+            "description": "The list of identifiers of initial scripts which should be executed in the adapter. Deprecated in v1 and v2, will be removed in v3.",
             "deprecated": true
           },
           "dbOwnerRoles": {
@@ -3873,7 +3873,7 @@
           "connectionProperties": {
             "type": "object",
             "additionalProperties": {},
-            "description": "New connection properties. Structure of connection properties for different db types may be found at https://perch.qubership.org/pages/viewpage.action?spaceKey\u003dCLOUDCORE\u0026title\u003dDbaaS+Adapters"
+            "description": "New connection properties. The structure depends on the database type."
           },
           "physicalDatabaseId": {
             "type": "string",

@@ -1,9 +1,9 @@
 package com.netcracker.cloud.dbaas.dto;
 
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
 import java.util.Map;
@@ -29,7 +29,7 @@ public class DatabaseCreateRequest extends AbstractDatabaseCreateRequest {
 
     @Schema(description = "This is password for a user, which will be created together with the database. If password is absent it will be generated")
     private String password;
-    @Schema(description = "The list of identifiers of initial scripts which should be executed in the adapter. Deprecated in v1 and v2, will be removed in v3. For more info visit https://perch.qubership.org/display/CLOUDCORE/How+to+remove+initScriptIdentifiers+parameter")
+    @Schema(description = "The list of identifiers of initial scripts which should be executed in the adapter. Deprecated in v1 and v2, will be removed in v3.")
     @Deprecated
     private List<String> initScriptIdentifiers;
 
