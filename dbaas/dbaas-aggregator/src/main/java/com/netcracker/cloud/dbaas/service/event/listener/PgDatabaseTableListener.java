@@ -1,12 +1,10 @@
 package com.netcracker.cloud.dbaas.service.event.listener;
 
-import io.agroal.api.AgroalDataSource;
-import lombok.extern.slf4j.Slf4j;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseDbaasRepository;
+import io.agroal.api.AgroalDataSource;
 
 import java.util.UUID;
 
-@Slf4j
 public class PgDatabaseTableListener extends AbstractPgTableListener {
 
     private final DatabaseDbaasRepository databaseDbaasRepository;
@@ -20,9 +18,7 @@ public class PgDatabaseTableListener extends AbstractPgTableListener {
 
     @Override
     protected void reloadH2Cache(UUID id) {
-        synchronized (databaseDbaasRepository.getMutex()) {
-            databaseDbaasRepository.reloadH2Cache(id);
-        }
+        databaseDbaasRepository.reloadH2Cache(id);
     }
 
     @Override
