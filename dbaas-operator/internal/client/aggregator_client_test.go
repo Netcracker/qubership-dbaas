@@ -28,6 +28,7 @@ import (
 
 	"github.com/netcracker/qubership-core-lib-go/v3/context-propagation/baseproviders/xrequestid"
 	"github.com/netcracker/qubership-core-lib-go/v3/context-propagation/ctxmanager"
+	"github.com/netcracker/qubership-core-lib-go/v3/logging"
 	"github.com/netcracker/qubership-dbaas/dbaas-operator/internal/requestcontext"
 )
 
@@ -49,6 +50,24 @@ func contextWithRequestID(requestID string) context.Context {
 
 func requestContext() context.Context {
 	return contextWithRequestID("client-test-request-id")
+}
+
+// A test that calls this must not run in parallel: the package logger is
+// process-global.
+func captureDebugLog(t *testing.T) func() []string {
+	t.Helper()
+	var lines []string
+	originalLevel := log.GetLevel()
+	log.SetLevel(logging.LvlDebug)
+	log.SetLogFormat(func(r *logging.Record) []byte {
+		lines = append(lines, r.Message)
+		return nil
+	})
+	t.Cleanup(func() {
+		log.SetLevel(originalLevel)
+		log.SetLogFormat(nil)
+	})
+	return func() []string { return lines }
 }
 
 // staticToken returns a TokenSource function that always returns the given token.
@@ -1283,5 +1302,103 @@ func TestCreateDatabase_StatusHandling(t *testing.T) {
 				t.Errorf("pending = %v, want %v", pending, tt.wantPending)
 			}
 		})
+	}
+}
+
+func TestAggregatorClient_DebugLogHidesPasswords(t *testing.T) {
+	lines := captureDebugLog(t)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"connectionProperties":{"role":"admin","username":"u","password":"response-password"}}`))
+	}))
+	defer srv.Close()
+
+	c := newClient(srv.URL, nil)
+	c.SetCredentials("user", "basic-auth-password")
+	req := minimalExtDBRequest()
+	req.ConnectionProperties = []map[string]string{
+		{"role": "admin", "username": "u", "password": "request-password"},
+	}
+	if err := c.RegisterExternalDatabase(requestContext(), "test", req); err != nil {
+		t.Fatalf("RegisterExternalDatabase: %v", err)
+	}
+
+	got := lines()
+	if len(got) != 2 {
+		t.Fatalf("got %d debug lines, want 2 (request and response): %q", len(got), got)
+	}
+	if !strings.Contains(got[0], `"dbName":"test-db"`) {
+		t.Errorf("request debug line does not carry the body: %s", got[0])
+	}
+	if !strings.Contains(got[1], `"username":"u"`) {
+		t.Errorf("response debug line does not carry the body: %s", got[1])
+	}
+	for _, secret := range []string{"basic-auth-password", "request-password", "response-password"} {
+		for _, line := range got {
+			if strings.Contains(line, secret) {
+				t.Errorf("debug line contains %q: %s", secret, line)
+			}
+		}
+	}
+	for _, line := range got {
+		if !strings.Contains(line, `"password":"***"`) {
+			t.Errorf("debug line does not mask the password: %s", line)
+		}
+	}
+}
+
+func TestMaskJSONPasswords(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		body string
+		want string
+	}{
+		{name: "top-level password", body: `{"username":"u","password":"s3cret"}`, want: `{"password":"***","username":"u"}`},
+		{name: "nested password", body: `{"connectionProperties":{"password":"s3cret"}}`, want: `{"connectionProperties":{"password":"***"}}`},
+		{name: "password in array", body: `[{"role":"admin","password":"s3cret"}]`, want: `[{"password":"***","role":"admin"}]`},
+		{name: "several passwords in one body", body: `{"connectionProperties":[{"role":"admin","password":"first"},{"role":"reader","password":"second"}],"password":"top-level"}`, want: `{"connectionProperties":[{"password":"***","role":"admin"},{"password":"***","role":"reader"}],"password":"***"}`},
+		{name: "key case is ignored", body: `{"PASSWORD":"s3cret"}`, want: `{"PASSWORD":"***"}`},
+		{name: "large integer is preserved", body: `{"id":1234567890123456789,"password":"s3cret"}`, want: `{"id":1234567890123456789,"password":"***"}`},
+		{name: "body that is not JSON", body: `not-json`, want: `not-json`},
+		{name: "empty body", body: ``, want: `null`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := maskJSONPasswords([]byte(tt.body)); got != tt.want {
+				t.Errorf("maskJSONPasswords(%q) = %q, want %q", tt.body, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestAggregatorClient_DebugLogCarriesAggregatorErrorBody(t *testing.T) {
+	lines := captureDebugLog(t)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"code":"CORE-DBAAS-4021","message":"Database does not contain connection properties for specified role: admin"}`))
+	}))
+	defer srv.Close()
+
+	c := newClient(srv.URL, staticToken("test-token"))
+	err := c.RegisterExternalDatabase(requestContext(), "test", minimalExtDBRequest())
+	var aggErr *AggregatorError
+	if !errors.As(err, &aggErr) {
+		t.Fatalf("RegisterExternalDatabase error = %v, want *AggregatorError", err)
+	}
+
+	got := lines()
+	if len(got) != 2 {
+		t.Fatalf("got %d debug lines, want 2 (request and response): %q", len(got), got)
+	}
+	for _, want := range []string{"status=404", `"code":"CORE-DBAAS-4021"`, "connection properties for specified role: admin"} {
+		if !strings.Contains(got[1], want) {
+			t.Errorf("response debug line does not contain %q: %s", want, got[1])
+		}
 	}
 }

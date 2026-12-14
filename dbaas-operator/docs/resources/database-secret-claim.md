@@ -40,8 +40,9 @@ and `patch`.
 
 ## The Secret
 
-The Secret is owned by the claim and deleted with it. It has the labels `app.kubernetes.io/managed-by=dbaas-operator`
-and `app.kubernetes.io/name`, and two keys:
+The Secret is owned by the claim and deleted with it. It has the labels `app.kubernetes.io/managed-by=dbaas-operator`,
+`app.kubernetes.io/name`, and `netcracker.cloud/bg-operator.exclude=true`, which keeps the blue-green operator from
+deleting or replicating it during warmup, plus two keys:
 
 - `connectionProperties.json`: the connection properties from dbaas-aggregator, such as `url`, `host`, `port`,
   `username`, `password` and `role`. The exact set depends on the adapter.
