@@ -91,4 +91,4 @@ of the remaining microservices stay, and the ones you left out stop applying.
 ## Which rule wins
 
 An on microservice rule outranks the on namespace and permanent rules of the namespace, whatever their `order`. See
-[which rule applies](../../FAQ/DbaaS%20Rules.md#which-rule-applies).
+[which rule applies](Balancing%20Rules.md#which-rule-applies).

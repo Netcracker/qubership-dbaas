@@ -89,4 +89,4 @@ carries the global flag and fails to find the one it names. Delete the rule, or 
 
 An on namespace rule and an on microservice rule each outrank a permanent rule, so a project can override the
 administrator's placement from inside its own namespace. See
-[which rule applies](../../FAQ/DbaaS%20Rules.md#which-rule-applies).
+[which rule applies](Balancing%20Rules.md#which-rule-applies).

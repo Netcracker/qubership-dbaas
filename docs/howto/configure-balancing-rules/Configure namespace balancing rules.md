@@ -55,4 +55,4 @@ removes a rule by its name from its namespace.
 
 A namespace rule takes the place of a permanent rule that an administrator set for the same namespace and type; a
 permanent rule applies again only once no namespace rule exists for that namespace and type. An on microservice rule
-outranks any namespace rule. See [which rule applies](../../FAQ/DbaaS%20Rules.md#which-rule-applies).
+outranks any namespace rule. See [which rule applies](Balancing%20Rules.md#which-rule-applies).
