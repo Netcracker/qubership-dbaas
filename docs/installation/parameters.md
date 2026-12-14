@@ -14,7 +14,6 @@
         + [DBAAS_OWN_PG_DB_CREATED_MANUALLY](#dbaas_own_pg_db_created_manually)
         + [MONITORING_ENABLED](#monitoring_enabled)
         + [CLOUD_TOPOLOGY_KEY](#cloud_topology_key)
-        + [DR_MANAGEABLE](#dr_manageable)
         + [PRODUCTION_MODE](#production_mode)
         + [INTERNAL_TLS_ENABLED](#internal_tls_enabled)
         + [READONLY_CONTAINER_FILE_SYSTEM_ENABLED](#readonly_container_file_system_enabled)
@@ -237,15 +236,6 @@ Flag to install podmonitor and grafana dashboard for DBaaS.
 | Default | Recommended                                                                         | 
 |---------|-------------------------------------------------------------------------------------|
 | true    | Set to true if need to enable prometheus monitoring and install dashboard for DBaaS | 
-
-#### DR_MANAGEABLE
-
-This parameter is required for Disaster Recovery environments. Without this parameter and prerequisites (Role,
-RoleBinding) DBaaS won't be replicated to next k8s cluster.
-
-| Default | Recommended                    |
-|---------|--------------------------------|
-| false   | Possible values = true / false |
 
 #### PRODUCTION_MODE
 

@@ -49,9 +49,3 @@ For example. We have two datacenters (k8s clusters) `dc1` and `dc2`. On `dc1` re
 namespace `replicator-dc1` and on `dc2` replicator is deployed in namespace `replicator-dc2`.
 And we want to install DBaaS to `dbaas` namespace. Then `{{ replicator.namespace.dc1 }}` will be replaced
 to `replicator-dc1` and `{{ replicator.namespace.dc2 }}` will be replaced to `replicator-dc2`
-
-## Enable DR mode
-
-Set `DR_MANAGEABLE` to `true` in the DBaaS deployment parameters. Without this parameter, together with the Role and
-RoleBinding above, DBaaS is not replicated to the second cluster.
-See [DR_MANAGEABLE](parameters.md#dr_manageable) for details.
