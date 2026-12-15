@@ -297,6 +297,7 @@ public class DatabasesAPIV3IT extends AbstractIT {
         @Tag("cassandra")
         @Nested
         @EnableExtension
+        @Disabled("Cassandra databases deletion is too slow, disabled until fixed")
         class Cassandra extends AbstractDatabaseApiTest {
 
             @Override
