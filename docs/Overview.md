@@ -45,7 +45,9 @@ connection properties, and the microservice connects to the database directly.
 
 ## Architecture
 
-![DBaaS architecture](images/DbaaS%20Architecture.svg)
+![DBaaS architecture](images/DBaaS%20Architecture.svg)
+
+Source: [`DBaaS Architecture.drawio`](./diagrams/DBaaS%20Architecture.drawio)
 
 - Functional projects work with DBaaS either through the DBaaS Agent or through custom resources processed by
   the [DBaaS Operator](../dbaas-operator/docs/DBaaS%20Operator.md). Both approaches provide the same DBaaS

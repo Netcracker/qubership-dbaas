@@ -4,7 +4,9 @@
 
 DBaaS Adapters is an abstraction layer between DBaaS Aggregator and specific database.
 
-![DbaaS Adapters](../images/adapters/DbaaS%20Adapters.svg)
+![DBaaS Adapters](../images/adapters/DBaaS%20Adapters.svg)
+
+Source: [`DBaaS Adapters.drawio`](../diagrams/DBaaS%20Adapters.drawio)
 
 ## List of Adapters
 
