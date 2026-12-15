@@ -428,24 +428,17 @@ class BackupV3IT extends AbstractIT {
                 return CASSANDRA_TYPE;
             }
 
-            void disableCassandraTest() {
-                assumeTrue(false, "Cassandra tests are temporarily disabled");
-            }
+            @Test
+            @Disabled("Cassandra databases deletion is too slow, disabled until fixed")
+            void testBackupRestoreV1_testEnrichingBackupRestore() {}
 
             @Test
-            void testBackupRestoreV1_testEnrichingBackupRestore() {
-                disableCassandraTest();
-            }
+            @Disabled("Cassandra databases deletion is too slow, disabled until fixed")
+            void testBackupRestoreV1_restoreDeletedBackup() {}
 
             @Test
-            void testBackupRestoreV1_restoreDeletedBackup() {
-                disableCassandraTest();
-            }
-
-            @Test
-            void testBackupRestoreV1_backupRestore() {
-                disableCassandraTest();
-            }
+            @Disabled("Cassandra databases deletion is too slow, disabled until fixed")
+            void testBackupRestoreV1_backupRestore() {}
         }
 
         @Tag("mongodb")

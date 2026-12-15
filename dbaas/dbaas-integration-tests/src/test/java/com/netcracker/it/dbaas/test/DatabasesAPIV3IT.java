@@ -297,17 +297,12 @@ public class DatabasesAPIV3IT extends AbstractIT {
         @Tag("cassandra")
         @Nested
         @EnableExtension
+        @Disabled("Cassandra databases deletion is too slow, disabled until fixed")
         class Cassandra extends AbstractDatabaseApiTest {
 
             @Override
             protected String databaseType() {
                 return CASSANDRA_TYPE;
-            }
-
-            @BeforeAll
-            @Override
-            void beforeAll() {
-                assumeTrue(false, "Cassandra tests are temporarily disabled");
             }
         }
 
