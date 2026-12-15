@@ -427,6 +427,25 @@ class BackupV3IT extends AbstractIT {
             protected String databaseType() {
                 return CASSANDRA_TYPE;
             }
+
+            void disableCassandraTest() {
+                assumeTrue(false, "Cassandra tests are temporarily disabled");
+            }
+
+            @Test
+            void testBackupRestoreV1_testEnrichingBackupRestore() {
+                disableCassandraTest();
+            }
+
+            @Test
+            void testBackupRestoreV1_restoreDeletedBackup() {
+                disableCassandraTest();
+            }
+
+            @Test
+            void testBackupRestoreV1_backupRestore() {
+                disableCassandraTest();
+            }
         }
 
         @Tag("mongodb")

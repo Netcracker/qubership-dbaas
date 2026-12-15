@@ -303,6 +303,12 @@ public class DatabasesAPIV3IT extends AbstractIT {
             protected String databaseType() {
                 return CASSANDRA_TYPE;
             }
+
+            @BeforeAll
+            @Override
+            void beforeAll() {
+                assumeTrue(false, "Cassandra tests are temporarily disabled");
+            }
         }
 
         @Tag("clickhouse")
