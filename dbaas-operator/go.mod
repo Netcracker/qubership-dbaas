@@ -10,7 +10,7 @@ require (
 	github.com/netcracker/qubership-core-lib-go-error-handling/v3 v3.8.1
 	github.com/netcracker/qubership-core-lib-go/v3 v3.16.1
 	github.com/onsi/ginkgo/v2 v2.38.0
-	github.com/onsi/gomega v1.45.0
+	github.com/onsi/gomega v1.45.1
 	github.com/prometheus/client_golang v1.25.0
 	github.com/prometheus/client_model v0.6.3
 	k8s.io/api v0.37.4
