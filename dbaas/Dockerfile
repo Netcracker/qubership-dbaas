@@ -1,4 +1,4 @@
-FROM ghcr.io/netcracker/qubership-java-base-prof:25-alpine-2.6.1@sha256:2b876eeb2497abffd5eb2228bf44c71bfe119a97030dbd9c1858c782b4585abe
+FROM ghcr.io/netcracker/qubership-java-base-prof:25-alpine-2.6.2@sha256:d30490cce04230dd2f37924d1f4ddbb11599a4925e05c3e0921050b7fd524103
 LABEL maintainer="qubership"
 
 ARG BASE_PATH=.

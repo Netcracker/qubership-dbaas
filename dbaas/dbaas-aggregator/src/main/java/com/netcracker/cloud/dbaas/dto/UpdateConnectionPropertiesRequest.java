@@ -1,8 +1,8 @@
 package com.netcracker.cloud.dbaas.dto;
 
 import com.netcracker.cloud.dbaas.entity.pg.DbResource;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import lombok.Data;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.List;
 import java.util.Map;
@@ -14,7 +14,7 @@ public class UpdateConnectionPropertiesRequest {
     @Schema(required = true, description = "Database classifier.")
     SortedMap<String, Object> classifier;
 
-    @Schema(required = true, description = "New connection properties. Structure of connection properties for different db types may be found at https://perch.qubership.org/pages/viewpage.action?spaceKey=CLOUDCORE&title=DbaaS+Adapters")
+    @Schema(required = true, description = "New connection properties. The structure depends on the database type.")
     Map<String, Object> connectionProperties;
 
     @Schema(description = "Specifies the new identification of physical database where a logical database is already located. " +

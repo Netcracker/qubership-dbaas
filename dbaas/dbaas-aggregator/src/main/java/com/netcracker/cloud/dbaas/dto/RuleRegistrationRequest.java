@@ -1,10 +1,10 @@
 package com.netcracker.cloud.dbaas.dto;
 
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 @Data
 @NoArgsConstructor(force = true)
@@ -15,8 +15,8 @@ import lombok.NonNull;
 public class RuleRegistrationRequest {
     @Schema(
             required = false,
-            description = "Inside namespace+type domain, order defines which rule would be used first. The" +
-                    "lesser order takes precedence. " +
+            description = "Inside namespace+type domain, order defines which rule would be used first. The " +
+                    "greater order takes precedence. " +
                     "The order is optional; if not specified then the maximum over namespace+type domain would be calculated.")
     private Long order;
     @NonNull

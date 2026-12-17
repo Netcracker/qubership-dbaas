@@ -1,5 +1,6 @@
 package com.netcracker.cloud.dbaas.controller.v3;
 
+import com.netcracker.cloud.core.error.rest.tmf.TmfErrorResponse;
 import com.netcracker.cloud.dbaas.DbaasApiPath;
 import com.netcracker.cloud.dbaas.dto.API_VERSION;
 import com.netcracker.cloud.dbaas.dto.RegisterDatabaseWithUserCreationRequest;
@@ -12,12 +13,6 @@ import com.netcracker.cloud.dbaas.exceptions.RequestValidationException;
 import com.netcracker.cloud.dbaas.service.DBaaService;
 import com.netcracker.cloud.dbaas.service.MigrationService;
 import com.netcracker.cloud.dbaas.utils.ClassifierValidator;
-import org.eclipse.microprofile.openapi.annotations.Operation;
-import org.eclipse.microprofile.openapi.annotations.media.Content;
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
-import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
-import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
-import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -27,7 +22,13 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import lombok.extern.slf4j.Slf4j;
-
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.flywaydb.core.internal.util.StringUtils;
 
 import java.util.List;
@@ -35,9 +36,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static com.netcracker.cloud.dbaas.Constants.DB_CLIENT;
-import static com.netcracker.cloud.dbaas.Constants.MIGRATION_CLIENT;
-import static com.netcracker.cloud.dbaas.Constants.NAMESPACE;
+import static com.netcracker.cloud.dbaas.Constants.*;
 
 @Slf4j
 @Path(DbaasApiPath.DATABASES_MIGRATION_PATH_V3)
@@ -56,12 +55,17 @@ public class DatabasesMigrationControllerV3 {
             description = "This API allows you to register the database in DBaaS. The registered database would not be created, and it is assumed that it already exists in the cluster " +
                     "The purpose for this API is to register databases which weren not created through DBaaS. If registered database already exist in DBaaS then it will not be added.")
     @APIResponses({
-            @APIResponse(responseCode = "200", description = "Migration completed", content = @Content(schema = @Schema(implementation = String.class))),
-            @APIResponse(responseCode = "500", description = "Internal error during migration", content = @Content(schema = @Schema(implementation = String.class)))})
+            @APIResponse(responseCode = "200", description = "Migration completed. Response is a map where key is database type and value is MigrationResult", content = @Content(schema = @Schema(implementation = RegisterDatabaseResponseBuilder.MigrationResult.class))),
+            @APIResponse(responseCode = "400", description = "The request was invalid or cannot be served", content = @Content(schema = @Schema(implementation = TmfErrorResponse.class))),
+            @APIResponse(responseCode = "401", description = "Authentication is required and has failed or has not been provided"),
+            @APIResponse(responseCode = "403", description = "The request was valid, but the server is refusing action"),
+            @APIResponse(responseCode = "409", description = "There are some conflicts detected during migration. Response is a map where key is database type and value is MigrationResult", content = @Content(schema = @Schema(implementation = RegisterDatabaseResponseBuilder.MigrationResult.class))),
+            @APIResponse(responseCode = "500", description = "Internal error during migration. Response is a map where key is database type and value is MigrationResult", content = @Content(schema = @Schema(implementation = RegisterDatabaseResponseBuilder.MigrationResult.class)))})
     @PUT
     @RolesAllowed(MIGRATION_CLIENT)
     @Transactional
-    public Response registerDatabases(List<RegisterDatabaseRequestV3> databasesToRegister) {
+    public Response registerDatabases(
+            @RequestBody(description = "List of databases to register") List<RegisterDatabaseRequestV3> databasesToRegister) {
         log.debug("Start validate classifiers");
         for (RegisterDatabaseRequestV3 request : databasesToRegister) {
             if (!ClassifierValidator.isValid(request.getClassifier())) {
@@ -80,12 +84,17 @@ public class DatabasesMigrationControllerV3 {
                     "The purpose for this API is to register databases which were not created through DBaaS. If registered database already exist in DBaaS then it will not be added.")
     @APIResponses({
             @APIResponse(responseCode = "200", description = "Migration completed. Response is a map where key is database type and value is MigrationResult", content = @Content(schema = @Schema(implementation = RegisterDatabaseResponseBuilder.MigrationResult.class))),
+            @APIResponse(responseCode = "400", description = "The request was invalid or cannot be served", content = @Content(schema = @Schema(implementation = TmfErrorResponse.class))),
+            @APIResponse(responseCode = "401", description = "Authentication is required and has failed or has not been provided"),
+            @APIResponse(responseCode = "403", description = "The request was valid, but the server is refusing action"),
             @APIResponse(responseCode = "409", description = "There are some conflicts detected during migration. Response is a map where key is database type and value is MigrationResult", content = @Content(schema = @Schema(implementation = RegisterDatabaseResponseBuilder.MigrationResult.class))),
             @APIResponse(responseCode = "500", description = "Internal error during migration. Response is a map where key is database type and value is MigrationResult", content = @Content(schema = @Schema(implementation = RegisterDatabaseResponseBuilder.MigrationResult.class)))})
     @Path("/with-user-creation")
     @PUT
     @RolesAllowed({MIGRATION_CLIENT, DB_CLIENT})
-    public Response registerDatabasesWithUserCreation(List<RegisterDatabaseWithUserCreationRequest> databasesToRegister) {
+    public Response registerDatabasesWithUserCreation(
+            @RequestBody(description = "List of databases to register with user creation")
+            List<RegisterDatabaseWithUserCreationRequest> databasesToRegister) {
         log.info("get request to register logical databases");
         validateRequest(databasesToRegister);
         for (RegisterDatabaseWithUserCreationRequest request : databasesToRegister) {
