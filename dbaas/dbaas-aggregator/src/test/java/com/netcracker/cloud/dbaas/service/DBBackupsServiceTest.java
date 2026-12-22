@@ -1,6 +1,7 @@
 package com.netcracker.cloud.dbaas.service;
 
 import com.netcracker.cloud.dbaas.DatabaseType;
+import com.netcracker.cloud.dbaas.dto.DescribedDatabase;
 import com.netcracker.cloud.dbaas.dto.EnsuredUser;
 import com.netcracker.cloud.dbaas.dto.backup.DeleteResult;
 import com.netcracker.cloud.dbaas.dto.backup.NamespaceBackupDeletion;
@@ -369,6 +370,38 @@ public class DBBackupsServiceTest {
         verify(dbaasAdapter, times(3)).ensureUser(any(), any(), any(), any());
         assertEquals(1, bulkUserEnsureResult.fails.size());
         assertEquals(0, bulkUserEnsureResult.successful.size());
+    }
+
+    @Test
+    void testUserEnsure_encryptsDescribedPasswordBeforeSave() {
+        var database = getDatabaseSample();
+        var cipher = Mockito.mock(PasswordCipher.class);
+        when(cipher.encrypt("described-password")).thenReturn("enc:described-password");
+        var described = new DescribedDatabase();
+        described.setConnectionProperties(List.of(new HashMap<>(Map.of("username", "test-user", "password", "described-password"))));
+        when(physicalDatabasesService.getAdapterById(TEST_ADAPTER_ID)).thenReturn(dbaasAdapter);
+        when(dbaasAdapter.isDescribeDatabasesSupported()).thenReturn(true);
+        when(dbaasAdapter.describeDatabases(any())).thenReturn(Map.of(DBaaService.getDatabaseName(database), described));
+        var service = new DBBackupsService(physicalDatabasesService, databaseRegistryDbaasRepository, backupsDbaasRepository,
+                new PasswordEncryption(cipher), entityManager, dbaaSHelper, deletionService);
+
+        service.userEnsure(getNamespaceBackupSample(), List.of(database), false);
+
+        verify(databaseRegistryDbaasRepository).saveInternalDatabase(database);
+        assertEquals(List.of(Map.of("username", "test-user", "encryptedPassword", "enc:described-password")),
+                database.getConnectionProperties());
+    }
+
+    @Test
+    void testUserEnsure_savesDescribedDatabaseWithoutConnectionProperties() {
+        var database = getDatabaseSample();
+        when(physicalDatabasesService.getAdapterById(TEST_ADAPTER_ID)).thenReturn(dbaasAdapter);
+        when(dbaasAdapter.isDescribeDatabasesSupported()).thenReturn(true);
+        when(dbaasAdapter.describeDatabases(any())).thenReturn(Map.of(DBaaService.getDatabaseName(database), new DescribedDatabase()));
+
+        dbBackupsService.userEnsure(getNamespaceBackupSample(), List.of(database), false);
+
+        verify(databaseRegistryDbaasRepository).saveInternalDatabase(database);
     }
 
     private EnsuredUser createEnsureUser(Map<String, Object> connectionProperties) {

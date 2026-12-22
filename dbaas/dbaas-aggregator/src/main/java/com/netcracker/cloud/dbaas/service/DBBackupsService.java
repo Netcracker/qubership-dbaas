@@ -877,6 +877,9 @@ public class DBBackupsService {
                     db.setConnectionProperties(describedDatabase.getConnectionProperties());
                     db.setResources(describedDatabase.getResources());
                     db.getDatabase().setLastRotatedAt(OffsetDateTime.now());
+                    if (describedDatabase.getConnectionProperties() != null) {
+                        encryption.encryptPassword(db.getDatabase());
+                    }
                     databaseRegistryDbaasRepository.saveInternalDatabase(db);
                     log.info("Database {} described and saved", dbName);
                 }
