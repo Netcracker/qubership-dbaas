@@ -245,6 +245,7 @@ public class DBaaService {
     }
 
     public boolean decryptPassword(Database database) {
+        entityManager.detach(database);
         return encryption.decryptPassword(database);
     }
 
