@@ -1,7 +1,7 @@
 # Same Java base image as dbaas-aggregator (see dbaas/Dockerfile). The Quarkus fast-jar is built by
 # the CI Maven step (which carries GitHub Packages credentials for the dbaas-quarkus snapshot) and
 # copied in here.
-FROM ghcr.io/netcracker/qubership-java-base-prof:25-alpine-2.6.2@sha256:d30490cce04230dd2f37924d1f4ddbb11599a4925e05c3e0921050b7fd524103
+FROM ghcr.io/netcracker/qubership-java-base-prof:25-alpine-2.6.3@sha256:4504ccb4d3e6cb58c93489e9b9ea590801e6f332e2ca7e13ebcb1f5a53c60963
 LABEL maintainer="qubership"
 
 WORKDIR /app
