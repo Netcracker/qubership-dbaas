@@ -12,7 +12,6 @@ import com.netcracker.cloud.dbaas.exceptions.DbNotFoundException;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseRegistryDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.pg.jpa.DatabaseUserRepository;
 import com.netcracker.cloud.dbaas.utils.DatabaseBuilder;
-import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -52,9 +51,6 @@ class UserServiceTest {
 
     @Mock
     DatabaseUserRepository databaseUserRepository;
-
-    @Mock
-    EntityManager entityManager;
 
     @Mock
     private ProcessConnectionPropertiesService connectionPropertiesService;
@@ -130,7 +126,6 @@ class UserServiceTest {
                 new HashMap<>(Map.of("username", "test-user", "password", "new-password")), List.of(), true);
         when(physicalDatabasesService.getAdapterByPhysDbId(any())).thenReturn(adapter);
         when(adapter.ensureUser(any(), any(), any(), any())).thenReturn(ensuredUser);
-        when(databaseUserRepository.getEntityManager()).thenReturn(entityManager);
 
         userService.rotatePassword(user);
 
@@ -213,7 +208,6 @@ class UserServiceTest {
                 .thenReturn(Optional.of(database));
         when(physicalDatabasesService.getAdapterById(eq(database.getAdapterId()))).thenReturn(adapter);
         when(adapter.ensureUser(any(), any(), any(), any())).thenReturn(new EnsuredUser());
-        when(databaseUserRepository.getEntityManager()).thenReturn(entityManager);
         assertDoesNotThrow(() -> userService.restoreUsers(restoreUsersRequest));
     }
 

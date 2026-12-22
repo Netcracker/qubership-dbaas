@@ -59,7 +59,6 @@ public class UserService {
     }
 
     public void decryptPassword(DatabaseUser user) {
-        databaseUserRepository.getEntityManager().detach(user);
         encryption.decryptUserPassword(user);
     }
 
@@ -95,7 +94,6 @@ public class UserService {
 
         DbaasAdapter adapter = physicalDatabasesService.getAdapterById(database.getAdapterId());
 
-        databaseUserRepository.getEntityManager().detach(database.getDatabase());
         encryption.decryptPassword(database.getDatabase());
         List<Map<String, Object>> connectionProperties;
 
@@ -170,7 +168,7 @@ public class UserService {
         encryption.encryptUserPassword(user);
         databaseUserRepository.persist(user);
         databaseRegistryDbaasRepository.saveAnyTypeLogDb(database.getDatabaseRegistry().get(0)); // todo arvo DatabaseUser must specify on dotabaseRegistry
-        decryptPassword(user);
+        encryption.decryptUserPassword(user);
         return user;
     }
 
