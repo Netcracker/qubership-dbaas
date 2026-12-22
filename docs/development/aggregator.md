@@ -55,7 +55,9 @@ public class ExampleService {
   `dbaas`. Both are handled by `config/security/BasicAndKubernetesAuthMechanism`.
 - `quarkus.security.jaxrs.deny-unannotated-endpoints=true` is set, so every endpoint needs `@RolesAllowed`; an
   endpoint without it is denied.
-- Connection passwords are encrypted with `service/PasswordCipher` before they are stored.
+- Connection passwords are encrypted with `service/PasswordCipher` before they are stored. A password decrypted to
+  answer a request must be detached from the persistence context first: otherwise the transaction commit flushes it
+  back as plaintext and drops `encryptedPassword`.
 
 ## REST API
 
