@@ -13,8 +13,6 @@ import io.agroal.api.AgroalDataSource;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
-import io.quarkus.test.junit.QuarkusTestProfile;
-import io.quarkus.test.junit.TestProfile;
 import io.quarkus.test.junit.mockito.InjectSpy;
 import io.restassured.response.Response;
 import jakarta.inject.Inject;
@@ -42,15 +40,9 @@ import static org.mockito.Mockito.doReturn;
 
 @QuarkusTest
 @QuarkusTestResource(PostgresqlContainerResource.class)
-@TestProfile(RollbackPoolDeadlockTest.SmallPoolProfile.class)
 class RollbackPoolDeadlockTest {
-
-    private static final int MAX_POOL_SIZE = 6;
     // PgDatabaseTableListener, PgClassifierTableListener and PgPhysicalDatabaseTableListener each keep one connection.
     private static final int TABLE_LISTENERS = 3;
-    private static final int ROLLBACKS_WITH_CONNECTION = MAX_POOL_SIZE - TABLE_LISTENERS;
-    private static final int REQUESTS = ROLLBACKS_WITH_CONNECTION + 1;
-    private static final int ACQUISITION_TIMEOUT_SECONDS = 5;
     private static final Duration SETUP_TIMEOUT = Duration.ofSeconds(20);
 
     private static final String MICROSERVICE = "rollback-deadlock-ms";
@@ -69,13 +61,18 @@ class RollbackPoolDeadlockTest {
     @ConfigProperty(name = "quarkus.datasource.jdbc.url")
     String jdbcUrl;
 
-    private final CountDownLatch requestsInAdapter = new CountDownLatch(REQUESTS);
+    private int requests;
+    private CountDownLatch requestsInAdapter;
+    private CountDownLatch rollbacksHoldingConnection;
     private final CountDownLatch releaseAdapter = new CountDownLatch(1);
-    private final CountDownLatch rollbacksHoldingConnection = new CountDownLatch(ROLLBACKS_WITH_CONNECTION);
     private final CountDownLatch releaseRollbacks = new CountDownLatch(1);
 
     @BeforeEach
     void setUp() {
+        int freeConnections = dataSource.getConfiguration().connectionPoolConfiguration().maxSize() - TABLE_LISTENERS;
+        requests = freeConnections + 1;
+        requestsInAdapter = new CountDownLatch(requests);
+        rollbacksHoldingConnection = new CountDownLatch(freeConnections);
         doReturn(true).when(dBaaService).isAdapterExists(any(), any(), any());
         doAnswer(invocation -> {
             requestsInAdapter.countDown();
@@ -100,9 +97,8 @@ class RollbackPoolDeadlockTest {
 
     @Test
     void testCreationRollbackRemovesRegistry_ListenerWaitsForConnectionWhilePoolExhausted() throws Exception {
-        List<String> namespaces = IntStream.range(0, REQUESTS).mapToObj(i -> NAMESPACE_PREFIX + i).toList();
-        ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
-        try {
+        List<String> namespaces = IntStream.range(0, requests).mapToObj(i -> NAMESPACE_PREFIX + i).toList();
+        try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<CompletableFuture<Response>> responses = namespaces.stream()
                     .map(namespace -> CompletableFuture.supplyAsync(() -> putDatabase(namespace), executor))
                     .toList();
@@ -129,7 +125,7 @@ class RollbackPoolDeadlockTest {
 
             Map<String, List<DbState.DatabaseStateStatus>> leftovers = leftoverRegistryStates(namespaces);
             assertAll(
-                    () -> assertEquals(Collections.nCopies(REQUESTS, INTERNAL_SERVER_ERROR.getStatusCode()),
+                    () -> assertEquals(Collections.nCopies(requests, INTERNAL_SERVER_ERROR.getStatusCode()),
                             responses.stream().map(response -> response.join().statusCode()).toList(),
                             "statuses of the creation requests"),
                     () -> assertEquals(Map.of(), leftovers,
@@ -137,7 +133,6 @@ class RollbackPoolDeadlockTest {
         } finally {
             releaseAdapter.countDown();
             releaseRollbacks.countDown();
-            executor.close();
         }
     }
 
@@ -182,14 +177,5 @@ class RollbackPoolDeadlockTest {
                 .body(request)
                 .when()
                 .put("/api/v3/dbaas/" + namespace + "/databases");
-    }
-
-    public static class SmallPoolProfile implements QuarkusTestProfile {
-        @Override
-        public Map<String, String> getConfigOverrides() {
-            return Map.of(
-                    "quarkus.datasource.jdbc.max-size", String.valueOf(MAX_POOL_SIZE),
-                    "quarkus.datasource.jdbc.acquisition-timeout", ACQUISITION_TIMEOUT_SECONDS + "S");
-        }
     }
 }
