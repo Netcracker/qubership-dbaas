@@ -247,6 +247,10 @@ If PRODUCTION_MODE is set to true, dropping databases in DBaaS is not allowed.
 
 #### INTERNAL_TLS_ENABLED
 
+**DEPRECATED**
+
+Use [Istio Ambient Mesh](installation.md#enable-namespace-level-mtls) instead
+
 `INTERNAL_TLS_ENABLED` controls application-level TLS for the connection from DBaaS Aggregator to its PostgreSQL
 storage. When enabled, the Aggregator validates the PostgreSQL server certificate against `ca.crt` in the directory set
 by `CERTIFICATE_FILE_PATH`.
