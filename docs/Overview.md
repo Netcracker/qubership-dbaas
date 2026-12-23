@@ -58,7 +58,7 @@ Source: [`DBaaS Architecture.drawio`](./diagrams/DBaaS%20Architecture.drawio)
   database operations.
 - The aggregator holds the registration of every adapter and routes create, drop, backup and restore requests to it.
 - The [DBaaS dashboard](monitoring/dbaas-dashboard.md) shows metrics and health of the aggregator and the operator.
-- A logical database is identified by a [classifier](installation/DBaaS%20database%20classifier.md).
+- A logical database is identified by a [classifier](FAQ/DBaaS%20database%20classifier.md).
 - The DBaaS Aggregator stores connection properties with encrypted passwords. An adapter supplies the properties of its
   database type, for example MongoDB connection strings.
 - The DBaaS Aggregator registers logical databases under a namespace.

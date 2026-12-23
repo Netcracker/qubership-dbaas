@@ -109,10 +109,13 @@ The suggested namespace name for DBaaS Aggregator is `dbaas`.
 #### Enable Namespace-Level mTLS
 
 To enable mTLS between DBaaS and services in business namespaces, the platform administrator must install Istio Ambient Mesh and enroll the DBaaS namespace and each business namespace that communicates with DBaaS.
-Add the Ambient Mesh label to each namespace:
+Read about it more in [Namespace Enrollment into Istio Ambient Mesh](https://github.com/Netcracker/qubership-istio/blob/main/docs/public/namespace-enrollment.md). 
+
+Add the Ambient Mesh labels to each namespace:
 
 ```bash
 kubectl label namespace <namespace> istio.io/dataplane-mode=ambient --overwrite
+kubectl label namespace <namespace> istio.io/use-waypoint: waypoint --overwrite
 ```
 
 The namespace label enrolls all workloads in that namespace. Do not add Istio labels to the DBaaS Deployments or pod templates.
