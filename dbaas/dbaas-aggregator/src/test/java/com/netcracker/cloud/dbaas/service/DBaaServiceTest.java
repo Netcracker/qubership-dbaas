@@ -838,17 +838,16 @@ class DBaaServiceTest {
         DatabaseRegistry registry = blankNamedOpenSearchRegistry(resourcePrefix);
         registry.setResources(new ArrayList<>(List.of(new DbResource("resourcePrefix", resourcePrefix))));
         UpdateConnectionPropertiesRequest request = createUpdateConnectionPropertiesRequest(
-                registry.getClassifier(), "new-username", null, newDbName,
-                List.of(new DbResource("resourcePrefix", newDbName)));
+                registry.getClassifier(), "new-username", null, newDbName, null);
         request.getConnectionProperties().put("resourcePrefix", resourcePrefix);
         when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
         when(databaseRegistryDbaasRepository.getDatabaseByClassifierAndType(registry.getClassifier(), registry.getType()))
                 .thenReturn(Optional.of(registry));
 
-        DatabaseRegistry updated = dBaaService.updateDatabaseConnectionProperties(request, registry.getType());
-
-        assertEquals(resourcePrefix, ConnectionPropertiesUtils.getConnectionProperties(
-                updated.getConnectionProperties(), Role.ADMIN.toString()).get("resourcePrefix"));
+        assertThrows(
+                InvalidUpdateConnectionPropertiesRequestException.class,
+                () -> dBaaService.updateDatabaseConnectionProperties(request, registry.getType())
+        );
     }
 
     @Test
