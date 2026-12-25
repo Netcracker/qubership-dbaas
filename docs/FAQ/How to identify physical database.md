@@ -38,7 +38,7 @@ The sections below use this shortened response for the type `all`. It contains t
 
 ## Identify by labels
 
-Find the entry whose `labels` contain the labels of your database. For the label `"type": "reporting"`, the ID is
+Find the entry whose `labels` contain the labels of your database. Following the example above, for the label `"type": "reporting"`, the ID is
 `core-postgresql`.
 
 Labels are not guaranteed to be unique. If several entries match, compare the [host](#by-host) as well.
