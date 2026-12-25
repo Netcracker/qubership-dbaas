@@ -16,7 +16,7 @@ The sections below use this shortened response for the type `all`. It contains t
 ```json
 {
   "identified": {
-    "core-mongodb": {
+    "core-mongodb": {                 // physical database id
       "type": "mongodb",
       "adapterAddress": "http://dbaas-mongo-adapter.mongo-cluster:8080",
       "global": true,
@@ -24,7 +24,7 @@ The sections below use this shortened response for the type `all`. It contains t
         "type": "main"
       }
     },
-    "core-postgresql": {
+    "core-postgresql": {              // physical database id
       "type": "postgresql",
       "adapterAddress": "http://dbaas-postgres-adapter.postgresql-dbaas:8080",
       "global": false,
@@ -54,9 +54,9 @@ the namespace, which is the part after the first dot:
 | Host of your database  | `pg-patroni.postgresql-dbaas`                         | `pg-patroni`             | `postgresql-dbaas` |
 | Matching adapter entry | `http://dbaas-postgres-adapter.postgresql-dbaas:8080` | `dbaas-postgres-adapter` | `postgresql-dbaas` |
 
-The namespaces match, so the ID is the key of that entry, `core-postgresql`.
+The namespaces match, so the ID is the key of that entry, following the example above it is `core-postgresql` .
 
 ## Identify by the default flag
 
-Find the entry of your database type with `"global": true`. It is the default physical database of that type. For the
-type `mongodb`, the ID is `core-mongodb`.
+Find the entry of your database type with `"global": true`. It is the default physical database of that type. Following 
+the example above, for the type `mongodb`, the ID is `core-mongodb`.
