@@ -1,20 +1,18 @@
 package com.netcracker.cloud.dbaas.service;
 
+import com.netcracker.cloud.dbaas.DatabaseType;
 import com.netcracker.cloud.dbaas.dto.HttpBasicCredentials;
 import com.netcracker.cloud.dbaas.dto.RegisteredPhysicalDatabasesDTO;
 import com.netcracker.cloud.dbaas.dto.role.Role;
 import com.netcracker.cloud.dbaas.dto.v3.*;
 import com.netcracker.cloud.dbaas.entity.pg.*;
-import com.netcracker.cloud.dbaas.exceptions.ErrorCodes;
-import com.netcracker.cloud.dbaas.exceptions.NotFoundException;
-import com.netcracker.cloud.dbaas.exceptions.PhysicalDatabaseAddressConflictException;
-import com.netcracker.cloud.dbaas.exceptions.PhysicalDatabaseIdConflictException;
-import com.netcracker.cloud.dbaas.exceptions.UnregisteredPhysicalDatabaseException;
+import com.netcracker.cloud.dbaas.exceptions.*;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseRegistryDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.LogicalDbDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.PhysicalDatabaseDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.pg.jpa.PhysicalDatabaseInstructionRepository;
+import com.netcracker.cloud.dbaas.utils.DatabaseBuilder;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -477,6 +475,29 @@ class PhysicalDatabasesServiceTest {
         assertEquals(1, instruction.getAdditionalRoles().size());
         assertEquals(logicalDatabase.getId(), instruction.getAdditionalRoles().get(0).getId());
         verify(physicalDatabaseInstructionRepository).persist(any(PhysicalDatabaseInstruction.class));
+    }
+
+    @Test
+    void registerPhysicalDatabase_blankOpenSearchName_instructionUsesResourcePrefixAsDbName() {
+        final String resourcePrefix = "resourcePrefix";
+        final PhysicalDatabaseRegistryRequestV3 physicalDatabaseRegistryRequest = getPhysicalDatabaseRegistrationRequestSample();
+        final PhysicalDatabase physicalDatabase = getPhysicalDatabaseSample();
+        final Database logicalDatabase = new DatabaseBuilder()
+                .type(DatabaseType.OPENSEARCH.toString())
+                .name("")
+                .connectionProperties(List.of(Map.of("resourcePrefix", resourcePrefix)))
+                .registry()
+                .build();
+        when(physicalDatabaseDbaasRepository.findByPhysicalDatabaseIdentifier(TEST_PHYDBID)).thenReturn(physicalDatabase);
+        when(logicalDbDbaasRepository.getDatabaseDbaasRepository()).thenReturn(databaseDbaasRepository);
+        when(databaseDbaasRepository.findDatabasesForMigration(anyString(), anyString(), anyList(), anyInt()))
+                .thenReturn(List.of(logicalDatabase));
+
+        final Response response = physicalDatabasesService.registerPhysicalDatabase(
+                physicalDatabaseRegistryRequest, TEST_TYPE, TEST_PHYDBID, false);
+
+        final Instruction instruction = (Instruction) ((Map<String, Object>) response.getEntity()).get("instruction");
+        assertEquals(resourcePrefix, instruction.getAdditionalRoles().getFirst().getDbName());
     }
 
     private PhysicalDatabaseRegistryRequestV3 getPhysicalDatabaseRegistryRequestV3Sample() {

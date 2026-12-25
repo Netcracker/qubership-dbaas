@@ -1,5 +1,6 @@
 package com.netcracker.cloud.dbaas.service;
 
+import com.netcracker.cloud.dbaas.DatabaseType;
 import com.netcracker.cloud.dbaas.dto.HttpBasicCredentials;
 import com.netcracker.cloud.dbaas.dto.role.Role;
 import com.netcracker.cloud.dbaas.dto.v3.PhysicalDatabaseRegistryRequestV3;
@@ -195,6 +196,25 @@ public class PasswordEncryptionTest {
                 () -> passwordEncryption.getDecryptedPasswordForBackup(database, Role.ADMIN.toString()));
         assertInstanceOf(IllegalStateException.class, thrown.getCause());
         assertEquals(MISSING_KEY_FAILURE, thrown.getCause().getMessage());
+    }
+
+    @Test
+    void getDecryptedPasswordForBackup_blankOpenSearchName_namesResourcePrefixInError() {
+        String resourcePrefix = "resourcePrefix";
+        Database database = new DatabaseBuilder()
+                .type(DatabaseType.OPENSEARCH.toString())
+                .name("")
+                .connectionProperties(List.of(Map.of(
+                        ROLE, Role.ADMIN.toString(),
+                        "resourcePrefix", resourcePrefix,
+                        PasswordEncryption.ENCRYPTED_PASSWORD_FIELD, 1)))
+                .registry()
+                .build();
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> passwordEncryption.getDecryptedPasswordForBackup(database, Role.ADMIN.toString()));
+
+        assertTrue(ex.getMessage().contains(resourcePrefix), ex.getMessage());
     }
 
     @SafeVarargs

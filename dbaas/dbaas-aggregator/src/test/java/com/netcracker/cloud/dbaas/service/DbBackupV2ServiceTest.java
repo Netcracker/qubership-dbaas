@@ -1,5 +1,6 @@
 package com.netcracker.cloud.dbaas.service;
 
+import com.netcracker.cloud.dbaas.DatabaseType;
 import com.netcracker.cloud.dbaas.dto.EnsuredUser;
 import com.netcracker.cloud.dbaas.dto.backupV2.*;
 import com.netcracker.cloud.dbaas.entity.dto.backupV2.DatabaseWithClassifiers;
@@ -2879,6 +2880,44 @@ class DbBackupV2ServiceTest {
         assertNotNull(transientClassifier);
         assertEquals(dbName, transientClassifier.getPreviousDatabase());
         assertEquals(ClassifierType.TRANSIENT_REPLACED, transientClassifier.getType());
+    }
+
+    @Test
+    void findSimilarDbByClassifier_blankOpenSearchName_usesResourcePrefixAsPreviousDatabase() {
+        String resourcePrefix = "resourcePrefix";
+        String type = DatabaseType.OPENSEARCH.toString();
+        String microserviceName = "microserviceName";
+        Database database = getDatabase("adapterId", "", false, false, "");
+        database.setConnectionProperties(List.of(new HashMap<>(Map.of("role", "admin", "resourcePrefix", resourcePrefix))));
+        DatabaseRegistry databaseRegistry = getDatabaseRegistry(database, "namespace1", microserviceName, null, type);
+        getDatabaseRegistry(database, "namespace2", microserviceName, null, type);
+        databaseRegistryDbaasRepository.saveInternalDatabase(databaseRegistry);
+        ClassifierDetails classifierDetails = getClassifier(ClassifierType.NEW, "namespace1", microserviceName, null, "namespaceBefore1", null);
+
+        Set<ClassifierDetails> enrichedClassifiers = dbBackupV2Service.findSimilarDbByClassifier(List.of(classifierDetails), type);
+
+        Map<ClassifierType, String> previousDatabaseByType = enrichedClassifiers.stream()
+                .collect(Collectors.toMap(ClassifierDetails::getType, ClassifierDetails::getPreviousDatabase));
+        assertEquals(
+                Map.of(
+                        ClassifierType.REPLACED, resourcePrefix,
+                        ClassifierType.TRANSIENT_REPLACED, resourcePrefix
+                ),
+                previousDatabaseByType);
+    }
+
+    @Test
+    void validateAndFilterDatabasesForBackup_blankOpenSearchNameNotBackupable_namesResourcePrefixInError() {
+        String resourcePrefix = "resourcePrefix";
+        Database database = getDatabase("adapterId", "", false, true, null);
+        database.setConnectionProperties(List.of(Map.of("role", "admin", "resourcePrefix", resourcePrefix)));
+        getDatabaseRegistry(database, "namespace", "microserviceName", null, DatabaseType.OPENSEARCH.toString());
+
+        DatabaseBackupRestoreNotSupportedException ex = assertThrows(DatabaseBackupRestoreNotSupportedException.class,
+                () -> dbBackupV2Service.validateAndFilterDatabasesForBackup(
+                        Map.of(database, database.getDatabaseRegistry()), false, ExternalDatabaseStrategy.SKIP));
+
+        assertTrue(ex.getMessage().contains("Backup operation unsupported for databases: " + resourcePrefix), ex.getMessage());
     }
 
     @Test

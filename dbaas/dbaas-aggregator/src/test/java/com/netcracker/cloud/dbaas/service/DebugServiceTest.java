@@ -2,41 +2,35 @@ package com.netcracker.cloud.dbaas.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.netcracker.cloud.dbaas.DatabaseType;
 import com.netcracker.cloud.dbaas.dto.RuleType;
 import com.netcracker.cloud.dbaas.dto.role.Role;
 import com.netcracker.cloud.dbaas.dto.v3.*;
+import com.netcracker.cloud.dbaas.entity.dto.DebugLogicalDatabasePersistenceDto;
 import com.netcracker.cloud.dbaas.entity.pg.*;
 import com.netcracker.cloud.dbaas.entity.pg.backupV2.Backup;
 import com.netcracker.cloud.dbaas.entity.pg.backupV2.Restore;
 import com.netcracker.cloud.dbaas.entity.pg.rule.PerMicroserviceRule;
 import com.netcracker.cloud.dbaas.entity.pg.rule.PerNamespaceRule;
 import com.netcracker.cloud.dbaas.enums.ExternalDatabaseStrategy;
+import com.netcracker.cloud.dbaas.mapper.DebugLogicalDatabaseMapper;
 import com.netcracker.cloud.dbaas.monitoring.AdapterHealthStatus;
 import com.netcracker.cloud.dbaas.monitoring.indicators.AggregatedHealthResponse;
 import com.netcracker.cloud.dbaas.monitoring.indicators.HealthStatus;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseRegistryDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.LogicalDbDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.pg.jpa.*;
-import com.netcracker.cloud.dbaas.mapper.DebugLogicalDatabaseMapper;
-import com.netcracker.cloud.dbaas.entity.dto.DebugLogicalDatabasePersistenceDto;
 import com.netcracker.cloud.dbaas.repositories.queries.DebugLogicalDatabaseQueries;
 import com.netcracker.cloud.dbaas.test.data.provider.debug.DebugLogicalDatabaseTestDataProvider;
-import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import jakarta.ws.rs.core.StreamingOutput;
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mapstruct.factory.Mappers;
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.Spy;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.ByteArrayInputStream;
@@ -47,9 +41,10 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static com.netcracker.cloud.dbaas.Constants.ROLE;
 import static com.netcracker.cloud.dbaas.monitoring.AdapterHealthStatus.HEALTH_CHECK_STATUS_UP;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -537,6 +532,53 @@ class DebugServiceTest {
         assertEquals(1, ghostDatabases.size());
         assertEquals("physical_db_1", ghostDatabases.get(0).getPhysicalDatabaseId());
         assertEquals("dbGhost", ghostDatabases.get(0).getDbNames().get(0));
+    }
+
+    @Test
+    void testFindLostDatabases_blankOpenSearchName_matchesAdapterDatabaseByResourcePrefix() {
+        String resourcePrefix = "resourcePrefix";
+        DbaasAdapter adapter = mock(DbaasAdapter.class);
+        when(adapter.isDisabled()).thenReturn(false);
+        when(adapter.identifier()).thenReturn("adapter");
+        when(adapter.getDatabases()).thenReturn(Set.of(resourcePrefix));
+        when(physicalDatabasesService.getAllAdapters()).thenReturn(List.of(adapter));
+        DatabaseRegistry openSearchDb = createDatabase(DatabaseType.OPENSEARCH.toString(), "adapter", "username", "");
+        openSearchDb.getConnectionProperties().getFirst().put("resourcePrefix", resourcePrefix);
+        DatabaseRegistry lostDb = createDatabase("postgresql", "adapter", "username", "db3");
+        when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
+        when(databaseRegistryDbaasRepository.findAllInternalDatabases()).thenReturn(List.of(openSearchDb, lostDb));
+        PhysicalDatabase physicalDatabase = new PhysicalDatabase();
+        physicalDatabase.setPhysicalDatabaseIdentifier("test-id");
+        when(physicalDatabasesService.getByAdapterId("adapter")).thenReturn(physicalDatabase);
+        when(responseHelper.toDatabaseResponse(List.of(lostDb), false))
+                .thenReturn(convertDatabaseToDatabaseListCp(List.of(lostDb)));
+
+        List<LostDatabasesResponse> lostDatabases = debugService.findLostDatabases();
+
+        assertEquals(1, lostDatabases.size());
+        assertEquals(List.of("db3"), lostDatabases.get(0).getDatabases().stream().map(DatabaseResponseV3::getName).toList());
+    }
+
+    @Test
+    void testFindGhostDatabases_blankOpenSearchName_matchesAdapterDatabaseByResourcePrefix() {
+        String resourcePrefix = "resourcePrefix";
+        DbaasAdapter adapter = mock(DbaasAdapter.class);
+        when(adapter.isDisabled()).thenReturn(false);
+        when(adapter.identifier()).thenReturn("adapter");
+        when(adapter.getDatabases()).thenReturn(Set.of(resourcePrefix, "dbGhost"));
+        when(physicalDatabasesService.getAllAdapters()).thenReturn(List.of(adapter));
+        DatabaseRegistry openSearchDb = createDatabase(DatabaseType.OPENSEARCH.toString(), "adapter", "username", "");
+        openSearchDb.getConnectionProperties().getFirst().put("resourcePrefix", resourcePrefix);
+        when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
+        when(databaseRegistryDbaasRepository.findAllInternalDatabases()).thenReturn(List.of(openSearchDb));
+        PhysicalDatabase physicalDatabase = new PhysicalDatabase();
+        physicalDatabase.setPhysicalDatabaseIdentifier("physical_db_1");
+        when(physicalDatabasesService.getByAdapterId("adapter")).thenReturn(physicalDatabase);
+
+        List<GhostDatabasesResponse> ghostDatabases = debugService.findGhostDatabases();
+
+        assertEquals(1, ghostDatabases.size());
+        assertEquals(List.of("dbGhost"), ghostDatabases.get(0).getDbNames());
     }
 
     @Test

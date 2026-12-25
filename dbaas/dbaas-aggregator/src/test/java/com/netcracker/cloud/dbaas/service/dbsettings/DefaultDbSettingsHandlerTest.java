@@ -1,5 +1,6 @@
 package com.netcracker.cloud.dbaas.service.dbsettings;
 
+import com.netcracker.cloud.dbaas.DatabaseType;
 import com.netcracker.cloud.dbaas.entity.pg.Database;
 import com.netcracker.cloud.dbaas.entity.pg.DatabaseRegistry;
 import com.netcracker.cloud.dbaas.exceptions.AdapterException;
@@ -7,6 +8,7 @@ import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseRegistryDbaasReposi
 import com.netcracker.cloud.dbaas.repositories.dbaas.LogicalDbDbaasRepository;
 import com.netcracker.cloud.dbaas.service.DbaasAdapter;
 import com.netcracker.cloud.dbaas.service.PhysicalDatabasesService;
+import com.netcracker.cloud.dbaas.utils.DatabaseBuilder;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -97,6 +99,27 @@ class DefaultDbSettingsHandlerTest {
         ArgumentCaptor<DatabaseRegistry> databaseArgumentCaptor = ArgumentCaptor.forClass(DatabaseRegistry.class);
         verify(databaseRegistryDbaasRepository).saveInternalDatabase(databaseArgumentCaptor.capture());
         Assertions.assertEquals(databaseArgumentCaptor.getValue().getSettings(), settings);
+    }
+
+    @Test
+    void testUpdateSettings_blankOpenSearchName_usesResourcePrefixAsDbName() {
+        String resourcePrefix = "resourcePrefix";
+        Map<String, Object> originalSettings = Map.of("resourcePrefix", true);
+        Map<String, Object> newSettings = Map.of("resourcePrefix", true, "createOnly", List.of("user"));
+        DatabaseRegistry databaseRegistry = new DatabaseBuilder()
+                .type(DatabaseType.OPENSEARCH.toString())
+                .name("")
+                .connectionProperties(List.of(Map.of("resourcePrefix", resourcePrefix)))
+                .registry()
+                .build()
+                .getDatabaseRegistry().getFirst();
+        databaseRegistry.setSettings(originalSettings);
+        DbaasAdapter adapter = Mockito.mock(DbaasAdapter.class);
+        when(physicalDatabasesService.getAdapterById(databaseRegistry.getAdapterId())).thenReturn(adapter);
+
+        defaultDbSettingsHandler.updateSettings(databaseRegistry, newSettings);
+
+        verify(adapter).updateSettings(resourcePrefix, originalSettings, newSettings);
     }
 
     @Test

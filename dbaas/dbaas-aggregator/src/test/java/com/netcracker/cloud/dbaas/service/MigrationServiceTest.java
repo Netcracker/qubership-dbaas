@@ -1,5 +1,6 @@
 package com.netcracker.cloud.dbaas.service;
 
+import com.netcracker.cloud.dbaas.DatabaseType;
 import com.netcracker.cloud.dbaas.dto.API_VERSION;
 import com.netcracker.cloud.dbaas.dto.EnsuredUser;
 import com.netcracker.cloud.dbaas.dto.HttpBasicCredentials;
@@ -380,6 +381,30 @@ public class MigrationServiceTest {
         verify(dbaasAdapter, times(1)).getDatabases();
         verify(dbaasAdapter, times(1)).identifier();
         verifyNoMoreInteractions(databaseRegistryDbaasRepository, physicalDatabasesService, dbaasAdapter);
+    }
+
+    @Test
+    void testRegisterDatabases_blankOpenSearchName_addsResourcePrefixAsDatabaseResource() {
+        String resourcePrefix = "resourcePrefix";
+        when(physicalDatabasesService.getAdapterById(TEST_ADAPTER_ID)).thenReturn(dbaasAdapter);
+        when(physicalDatabasesService.getByAdapterId(TEST_ADAPTER_ID)).thenReturn(getPhysicalDatabaseSample(TEST_ADAPTER_ID, TEST_PHYDBID));
+        when(dbaasAdapter.identifier()).thenReturn(TEST_ADAPTER_ID);
+        when(dbaasAdapter.getDatabases()).thenThrow(new AdapterException(FORBIDDEN.getStatusCode(), FORBIDDEN.getReasonPhrase()));
+        mockConnectionPropertiesResponse(dBaaService);
+        RegisterDatabaseRequestV3 request = getRegisterDatabaseRequestSample();
+        request.setType(DatabaseType.OPENSEARCH.toString());
+        request.setName("");
+        request.getConnectionProperties().getFirst().put("resourcePrefix", resourcePrefix);
+
+        migrationService.registerDatabases(List.of(request), API_VERSION.V1, false);
+
+        ArgumentCaptor<DatabaseRegistry> dbCaptor = ArgumentCaptor.forClass(DatabaseRegistry.class);
+        verify(dBaaService).encryptAndSaveDatabaseEntity(dbCaptor.capture());
+        List<String> databaseResourceNames = dbCaptor.getValue().getResources().stream()
+                .filter(resource -> DbResource.DATABASE_KIND.equals(resource.getKind()))
+                .map(DbResource::getName)
+                .toList();
+        assertEquals(List.of(resourcePrefix), databaseResourceNames);
     }
 
     @Test

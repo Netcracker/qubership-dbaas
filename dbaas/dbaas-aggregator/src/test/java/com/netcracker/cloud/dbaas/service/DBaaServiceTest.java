@@ -3,6 +3,7 @@ package com.netcracker.cloud.dbaas.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.netcracker.cloud.dbaas.Constants;
+import com.netcracker.cloud.dbaas.DatabaseType;
 import com.netcracker.cloud.dbaas.dto.DatabaseResponse;
 import com.netcracker.cloud.dbaas.dto.FailedTransformationDatabaseResponse;
 import com.netcracker.cloud.dbaas.dto.PasswordChangeResponse;
@@ -18,6 +19,7 @@ import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseHistoryDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseRegistryDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.LogicalDbDbaasRepository;
+import com.netcracker.cloud.dbaas.utils.DatabaseBuilder;
 import jakarta.persistence.EntityManager;
 import lombok.extern.slf4j.Slf4j;
 import org.hamcrest.Description;
@@ -827,6 +829,72 @@ class DBaaServiceTest {
 
         String password = dBaaService.providePasswordFor(db, Role.ADMIN.toString());
         assertEquals("12345", password);
+    }
+
+    @Test
+    void testUpdateConnectionProperties_blankOpenSearchName_renameWithNewResourcesKeepsResourcePrefix() {
+        String resourcePrefix = "resourcePrefix";
+        String newDbName = "new-db-name";
+        DatabaseRegistry registry = blankNamedOpenSearchRegistry(resourcePrefix);
+        registry.setResources(new ArrayList<>(List.of(new DbResource("resourcePrefix", resourcePrefix))));
+        UpdateConnectionPropertiesRequest request = createUpdateConnectionPropertiesRequest(
+                registry.getClassifier(), "new-username", null, newDbName, null);
+        request.getConnectionProperties().put("resourcePrefix", resourcePrefix);
+        when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
+        when(databaseRegistryDbaasRepository.getDatabaseByClassifierAndType(registry.getClassifier(), registry.getType()))
+                .thenReturn(Optional.of(registry));
+
+        assertThrows(
+                InvalidUpdateConnectionPropertiesRequestException.class,
+                () -> dBaaService.updateDatabaseConnectionProperties(request, registry.getType())
+        );
+    }
+
+    @Test
+    void updateClassifier_blankOpenSearchName_versionsHistoryByResourcePrefix() {
+        String resourcePrefix = "resourcePrefix";
+        DatabaseRegistry registry = blankNamedOpenSearchRegistry(resourcePrefix);
+        when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
+        when(databaseRegistryDbaasRepository.getDatabaseByClassifierAndType(registry.getClassifier(), registry.getType()))
+                .thenReturn(Optional.of(registry));
+        when(databaseHistoryDbaasRepository.getLastVersionByName(resourcePrefix)).thenReturn(4);
+
+        dBaaService.updateClassifier(registry.getClassifier(), testClassifier(), registry.getType(), false);
+
+        ArgumentCaptor<DatabaseHistory> historyCaptor = ArgumentCaptor.forClass(DatabaseHistory.class);
+        verify(databaseHistoryDbaasRepository).save(historyCaptor.capture());
+        assertEquals(resourcePrefix, historyCaptor.getValue().getName());
+        assertEquals(5, historyCaptor.getValue().getVersion());
+    }
+
+    @Test
+    void updateDatabaseConnectionPropertiesAndResourcesById_blankOpenSearchName_versionsHistoryByResourcePrefix() {
+        String resourcePrefix = "resourcePrefix";
+        DatabaseRegistry registry = blankNamedOpenSearchRegistry(resourcePrefix);
+        Database database = registry.getDatabase();
+        when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
+        when(logicalDbDbaasRepository.getDatabaseDbaasRepository()).thenReturn(databaseDbaasRepository);
+        when(databaseDbaasRepository.findById(database.getId())).thenReturn(Optional.of(database));
+        when(databaseHistoryDbaasRepository.getLastVersionByName(resourcePrefix)).thenReturn(4);
+
+        dBaaService.updateDatabaseConnectionPropertiesAndResourcesById(database.getId(), List.of(), List.of());
+
+        ArgumentCaptor<DatabaseHistory> historyCaptor = ArgumentCaptor.forClass(DatabaseHistory.class);
+        verify(databaseHistoryDbaasRepository).save(historyCaptor.capture());
+        assertEquals(resourcePrefix, historyCaptor.getValue().getName());
+        assertEquals(5, historyCaptor.getValue().getVersion());
+    }
+
+    private static DatabaseRegistry blankNamedOpenSearchRegistry(String resourcePrefix) {
+        return new DatabaseBuilder()
+                .type(DatabaseType.OPENSEARCH.toString())
+                .name("")
+                .connectionProperties(List.of(new HashMap<>(Map.of(
+                        "resourcePrefix", resourcePrefix,
+                        ROLE, Role.ADMIN.toString()))))
+                .registry()
+                .build()
+                .getDatabaseRegistry().getFirst();
     }
 
     private UpdateConnectionPropertiesRequest createUpdateConnectionPropertiesRequest(SortedMap<String, Object> classifier, String username) {
