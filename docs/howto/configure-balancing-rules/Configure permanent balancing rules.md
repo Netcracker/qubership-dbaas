@@ -56,7 +56,7 @@ database `core-postgresql-11`.
 
 `dbType` is the type of the physical database, not a database product name that a project picks: it must read the same
 as the type under which the physical database is registered. `physicalDatabaseId` is the ID of the physical database;
-to find it, see [List registered physical databases](../../api/rest-api.md#list-registered-physical-databases).
+to find it, see [How to identify physical database](../../FAQ/How%20to%20identify%20physical%20database.md).
 `namespaces` are business namespaces that need no resources of their own.
 
 ## Create or change a rule

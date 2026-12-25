@@ -22,8 +22,8 @@ have the same settings and classifier as an original database.
    know [DB_EDITOR](../installation/parameters.md#dbaas_db_editor_credentials_username--dbaas_db_editor_credentials_password)
    and [CLUSTER_DBA](../installation/parameters.md#dbaas_cluster_dba_credentials_username--dbaas_cluster_dba_credentials_password)
    credentials;
-2. You must know physical database identifier where you want to migrate data. This identifier can be found in
-   environments of dbaas-adapter;
+2. You must know physical database identifier where you want to migrate data. To find it, see
+   [How to identify physical database](../FAQ/How%20to%20identify%20physical%20database.md);
 3. Have access to physical database to migrate data manually.
 4. DBaaS-aggregator 3.11 or higher version.
 
