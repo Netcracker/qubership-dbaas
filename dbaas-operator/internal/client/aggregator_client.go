@@ -341,8 +341,8 @@ func (c *AggregatorClient) RegisterExternalDatabase(ctx context.Context, namespa
 
 // CreateDatabase materializes (get-or-create) a logical database for the given classifier at
 // PUT /api/v3/dbaas/{namespace}/databases — the same call a microservice's dbaas client makes at
-// runtime. The operator uses it to eagerly create a concrete {scope=tenant, tenantId} database that
-// the declarative tenant InternalDatabase does not materialize on its own.
+// runtime. The operator uses it to materialize a concrete {scope=tenant, tenantId} database for a
+// pinned tenant InternalDatabase or a Tenant registration.
 //
 // The aggregator answers 200/201 when the database is ready and 202 Accepted when it started
 // creating it asynchronously — in that case the body carries no usable credentials (password is
@@ -358,6 +358,36 @@ func (c *AggregatorClient) CreateDatabase(ctx context.Context, namespace string,
 		return false, err
 	}
 	return resp.StatusCode() == http.StatusAccepted, nil
+}
+
+// ListDatabases returns every logical database in the namespace.
+// GET /api/v3/dbaas/{namespace}/databases/list
+// Returns *AggregatorError on non-2xx.
+func (c *AggregatorClient) ListDatabases(ctx context.Context, namespace string) ([]DatabaseRecord, error) {
+	resp, err := c.doRequest(ctx, http.MethodGet,
+		fmt.Sprintf("/api/v3/dbaas/%s/databases/list", namespace), nil, nil,
+		http.StatusOK)
+	if err != nil {
+		return nil, err
+	}
+	// useNumber preserves large integer classifier values when the classifier
+	// is sent back unchanged in a delete request.
+	dbs, err := decodeInto[[]DatabaseRecord](resp.Body(), "list databases", false, true)
+	if err != nil {
+		return nil, err
+	}
+	return *dbs, nil
+}
+
+// DeleteDatabase drops one logical database identified by its classifier.
+// DELETE /api/v3/dbaas/{namespace}/databases/{type}
+// The aggregator answers 200 when the database is absent, so deletion is
+// idempotent. Returns *AggregatorError on non-2xx.
+func (c *AggregatorClient) DeleteDatabase(ctx context.Context, namespace, dbType string, req *DeleteDatabaseRequest) error {
+	_, err := c.doRequest(ctx, http.MethodDelete,
+		fmt.Sprintf("/api/v3/dbaas/%s/databases/%s", namespace, url.PathEscape(dbType)), req, nil,
+		http.StatusOK, http.StatusNotFound)
+	return err
 }
 
 // RegisterPhysicalDatabase registers or updates a physical database at

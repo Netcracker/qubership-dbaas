@@ -5,4 +5,5 @@ resources:
 - dbaas_v1_permanentbalancingrule.yaml
 - dbaas_v1_externaldatabase.yaml
 - dbaas_v1_physicaldatabase.yaml
+- dbaas_v1_tenant.yaml
 # +kubebuilder:scaffold:manifestskustomizesamples

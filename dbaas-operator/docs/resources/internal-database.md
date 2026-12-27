@@ -47,7 +47,9 @@ starts an asynchronous operation and returns a tracking ID. In the second case t
 ## Tenant Databases
 
 A `scope: tenant` declaration without `tenantId` is a template: dbaas-aggregator creates each tenant's database when
-that tenant first connects.
+that tenant first connects. The desired future [`Tenant`](tenant.md) database lifecycle is also intended to
+materialize the template for registered tenants before their first connection; the current Tenant MVP does not perform
+that materialization.
 
 With a `tenantId`, the operator also creates that tenant's database right away, so a `DatabaseSecretClaim` for it
 resolves without waiting for the first connection. The resource becomes `Succeeded` only when the tenant database
@@ -113,3 +115,6 @@ spec:
 kubectl get dbidb -n my-namespace
 kubectl get dbidb my-app-db -n my-namespace -o jsonpath='{.status.trackingId}'
 ```
+
+The desired future [`Tenant`](tenant.md) database lifecycle is intended to reconcile non-lazy `scope: tenant`
+templates for every registered tenant in the same composite structure; this is not part of the current MVP.

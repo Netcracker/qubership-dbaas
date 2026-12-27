@@ -39,6 +39,7 @@ const (
 	controllerNBR = "namespacebalancingrule"
 	controllerPBR = "permanentbalancingrule"
 	controllerPDR = "physicaldatabase"
+	controllerTEN = "tenant"
 
 	triggerSpecChange         = "spec_change"
 	triggerPolling            = "polling"

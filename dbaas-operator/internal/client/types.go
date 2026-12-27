@@ -110,6 +110,25 @@ type CreateDatabaseRequest struct {
 	OriginService string         `json:"originService,omitempty"`
 }
 
+// DatabaseRecord is one logical database returned by
+// GET /api/v3/dbaas/{namespace}/databases/list. The classifier is kept as a raw
+// map so the delete request can reproduce the stored identity exactly.
+type DatabaseRecord struct {
+	ID         string         `json:"id,omitempty"`
+	Name       string         `json:"name,omitempty"`
+	Namespace  string         `json:"namespace,omitempty"`
+	Type       string         `json:"type,omitempty"`
+	Classifier map[string]any `json:"classifier,omitempty"`
+}
+
+// DeleteDatabaseRequest is the body for
+// DELETE /api/v3/dbaas/{namespace}/databases/{type}. Field names mirror
+// ClassifierWithRolesRequest in dbaas-aggregator.
+type DeleteDatabaseRequest struct {
+	Classifier    map[string]any `json:"classifier"`
+	OriginService string         `json:"originService"`
+}
+
 // OnMicroserviceRuleRequest is the request item for
 // PUT /api/v3/dbaas/{namespace}/physical_databases/rules/onMicroservices.
 type OnMicroserviceRuleRequest struct {

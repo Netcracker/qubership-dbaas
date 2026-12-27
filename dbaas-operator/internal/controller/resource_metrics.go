@@ -39,6 +39,7 @@ const (
 	resourceKindNamespaceBalancingRule     = "NamespaceBalancingRule"
 	resourceKindPermanentBalancingRule     = "PermanentBalancingRule"
 	resourceKindPhysicalDatabase           = "PhysicalDatabase"
+	resourceKindTenant                     = "Tenant"
 	resourceDeletionStateDeleting          = "deleting"
 	resourceDeletionStateDeletingFinalizer = "deleting_with_finalizer"
 	balancingTargetTypeMicroservice        = "microservice"
@@ -169,6 +170,7 @@ func (c *resourceMetricsCollector) Collect(ch chan<- prometheus.Metric) {
 	c.collectNamespaceBalancingRules(ctx, ch)
 	c.collectPermanentBalancingRules(ctx, ch)
 	c.collectPhysicalDatabases(ctx, ch)
+	c.collectTenants(ctx, ch)
 	c.collectUnassigned(ctx, ch)
 }
 
@@ -236,6 +238,14 @@ func (c *resourceMetricsCollector) collectUnassigned(ctx context.Context, ch cha
 		})
 	collectUnassignedKind(c, ctx, ch, resourceKindPhysicalDatabase, &dbaasv1.PhysicalDatabaseList{},
 		func(l *dbaasv1.PhysicalDatabaseList) []unassignedRow {
+			rows := make([]unassignedRow, len(l.Items))
+			for i := range l.Items {
+				rows[i] = unassignedRow{l.Items[i].Namespace, l.Items[i].Name, l.Items[i].Spec.OperatorNamespace}
+			}
+			return rows
+		})
+	collectUnassignedKind(c, ctx, ch, resourceKindTenant, &dbaasv1.TenantList{},
+		func(l *dbaasv1.TenantList) []unassignedRow {
 			rows := make([]unassignedRow, len(l.Items))
 			for i := range l.Items {
 				rows[i] = unassignedRow{l.Items[i].Namespace, l.Items[i].Name, l.Items[i].Spec.OperatorNamespace}
@@ -325,6 +335,20 @@ func (c *resourceMetricsCollector) collectInternalDatabases(ctx context.Context,
 		if c.manages(item.Spec.OperatorNamespace) {
 			collectOperatorStatus(ch, resourceKindInternalDatabase, item.Namespace, item.Name, item.Generation, item.Status.OperatorStatus)
 			collectDeletionState(ch, resourceKindInternalDatabase, item.Namespace, item.Name, item.DeletionTimestamp, item.Finalizers)
+		}
+	}
+}
+
+func (c *resourceMetricsCollector) collectTenants(ctx context.Context, ch chan<- prometheus.Metric) {
+	list := &dbaasv1.TenantList{}
+	if !c.collectList(ctx, ch, resourceKindTenant, list) {
+		return
+	}
+	for i := range list.Items {
+		item := &list.Items[i]
+		if c.manages(item.Spec.OperatorNamespace) {
+			collectOperatorStatus(ch, resourceKindTenant, item.Namespace, item.Name, item.Generation, item.Status.OperatorStatus)
+			collectDeletionState(ch, resourceKindTenant, item.Namespace, item.Name, item.DeletionTimestamp, item.Finalizers)
 		}
 	}
 }

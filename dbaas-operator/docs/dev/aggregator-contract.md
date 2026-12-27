@@ -9,17 +9,22 @@ together with `internal/client/` when the contract changes.
 |-----------------|---------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
 | `POST`          | `/api/declarations/v1/apply`                                                          | `InternalDatabase` (`subKind: DatabaseDeclaration`), `DatabaseAccessPolicy` (`subKind: DbPolicy`) |
 | `GET`           | `/api/declarations/v1/operation/{trackingId}/status`                                  | `InternalDatabase`, while an operation runs                                                       |
-| `PUT`           | `/api/v3/dbaas/{namespace}/databases`                                                 | `InternalDatabase` with a `tenantId`: get-or-create of the tenant database                        |
+| `PUT`           | `/api/v3/dbaas/{namespace}/databases`                                                 | `InternalDatabase` with a `tenantId`; `Tenant` is desired future use (not called by the MVP)      |
 | `PUT`           | `/api/v3/dbaas/{namespace}/databases/registration/externally_manageable`              | `ExternalDatabase`, with `updateConnectionProperties: true`                                       |
 | `POST`          | `/api/v3/dbaas/{namespace}/databases/get-by-classifier/{type}`                        | `DatabaseSecretClaim`, with `originService` and `userRole`                                        |
+| `GET`           | `/api/v3/dbaas/{namespace}/databases/list`                                            | `Tenant` desired future deletion cleanup (not called by the MVP)                                  |
+| `DELETE`        | `/api/v3/dbaas/{namespace}/databases/{type}`                                          | `Tenant` desired future deletion cleanup (not called by the MVP)                                  |
 | `GET`           | `/api/v3/dbaas/databases/changed?sinceTs=&sinceId=&limit=`                            | Rotation poller; needs `CLUSTER_OPERATOR`                                                         |
-| `GET`           | `/api/composite/v1/structures`                                                        | `DatabaseSecretClaim` with another `classifier.namespace`; needs `DB_CLIENT`                      |
+| `GET`           | `/api/composite/v1/structures`                                                        | `DatabaseSecretClaim` with another `classifier.namespace`; needs `DB_CLIENT`; desired future `Tenant` use |
 | `PUT`           | `/api/v3/dbaas/{namespace}/physical_databases/rules/onMicroservices`                  | `MicroserviceBalancingRule`                                                                       |
 | `PUT`, `DELETE` | `/api/v3/dbaas/{namespace}/physical_databases/balancing/rules/{ruleName}`             | `NamespaceBalancingRule`                                                                          |
 | `PUT`, `DELETE` | `/api/v3/dbaas/balancing/rules/permanent`                                             | `PermanentBalancingRule`                                                                          |
 | `PUT`           | `/api/v3/dbaas/{type}/physical_databases/{physicalDatabaseId}?internalMigration=true` | `PhysicalDatabase`                                                                                |
 
 `PhysicalDatabase` also calls the adapter: `GET {adapterAddress}/api/v2/adapter/physical_database`.
+
+The current `Tenant` MVP does not call any aggregator endpoint. The `Tenant` entries, database list/delete endpoints and
+composite structure lookup are reserved for the desired tenant database lifecycle to be implemented by the DBaaS team.
 
 `{namespace}` is `classifier.namespace` when set, otherwise `metadata.namespace`, except that `DatabaseSecretClaim`
 always sends `metadata.namespace`; dbaas-aggregator resolves the database from the classifier. Requests time out after
