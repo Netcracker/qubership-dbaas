@@ -21,9 +21,7 @@ import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 // TenantSpec defines the desired state of Tenant.
 //
 // A Tenant registers an active tenant in a deployment namespace. The current
-// MVP only reports the Tenant Ready. Materializing matching tenant-scoped
-// InternalDatabase templates and dropping the tenant's databases on deletion
-// are desired design for future DBaaS work.
+// MVP only reports it Ready.
 type TenantSpec struct {
 	// operatorNamespace is the namespace where the dbaas-operator instance
 	// responsible for this resource is deployed. It must match that operator's
@@ -38,20 +36,13 @@ type TenantSpec struct {
 	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="spec.operatorNamespace is immutable after creation"
 	OperatorNamespace string `json:"operatorNamespace"`
 
-	// tenantName is the tenant's name in the platform tenant registry. It is
-	// recorded for observability and never used as a database classifier value.
-	// Updating it only updates the recorded name; databases are keyed by
-	// externalId.
+	// tenantName is the tenant's name in the platform tenant registry.
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:Pattern=`\S`
 	TenantName string `json:"tenantName"`
 
-	// externalId is the tenant identifier written as classifier.tenantId on
-	// tenant-scoped databases. It is an opaque non-empty string. When the
-	// database lifecycle is implemented, changing it must remove the databases of
-	// the previous externalId before materializing the new tenant databases, so
-	// the previous identity is not left behind.
+	// externalId is the tenant identifier, an opaque non-empty string.
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:Pattern=`\S`
@@ -61,14 +52,6 @@ type TenantSpec struct {
 // TenantStatus defines the observed state of Tenant.
 type TenantStatus struct {
 	OperatorStatus `json:",inline"`
-
-	// registeredExternalId is reserved for the future tenant database lifecycle:
-	// the externalId whose tenant-scoped databases were last materialized. It lets
-	// a spec.externalId change remove the previous identity's databases before the
-	// new ones are created and cleanup on deletion if it differs from
-	// spec.externalId. The MVP does not populate it.
-	// +optional
-	RegisteredExternalID string `json:"registeredExternalId,omitempty"`
 }
 
 // +kubebuilder:object:root=true
@@ -82,8 +65,7 @@ type TenantStatus struct {
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 
 // Tenant registers an active tenant in a deployment namespace. The current MVP
-// reports it Ready; database provisioning and deletion cleanup are desired
-// design for future DBaaS work.
+// only reports it Ready.
 type Tenant struct {
 	metav1.TypeMeta `json:",inline"`
 

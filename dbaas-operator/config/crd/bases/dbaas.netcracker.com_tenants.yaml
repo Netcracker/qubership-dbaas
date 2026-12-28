@@ -39,8 +39,7 @@ spec:
       openAPIV3Schema:
         description: |-
           Tenant registers an active tenant in a deployment namespace. The current MVP
-          reports it Ready; database provisioning and deletion cleanup are desired
-          design for future DBaaS work.
+          only reports it Ready.
         properties:
           apiVersion:
             description: |-
@@ -63,12 +62,8 @@ spec:
             description: spec defines the desired state of Tenant.
             properties:
               externalId:
-                description: |-
-                  externalId is the tenant identifier written as classifier.tenantId on
-                  tenant-scoped databases. It is an opaque non-empty string. When the
-                  database lifecycle is implemented, changing it must remove the databases of
-                  the previous externalId before materializing the new tenant databases, so
-                  the previous identity is not left behind.
+                description: externalId is the tenant identifier, an opaque non-empty
+                  string.
                 minLength: 1
                 pattern: \S
                 type: string
@@ -88,11 +83,8 @@ spec:
                 - message: spec.operatorNamespace is immutable after creation
                   rule: self == oldSelf
               tenantName:
-                description: |-
-                  tenantName is the tenant's name in the platform tenant registry. It is
-                  recorded for observability and never used as a database classifier value.
-                  Updating it only updates the recorded name; databases are keyed by
-                  externalId.
+                description: tenantName is the tenant's name in the platform tenant
+                  registry.
                 minLength: 1
                 pattern: \S
                 type: string
@@ -196,14 +188,6 @@ spec:
                   `kubectl get` can show one column. Do not automate against it — read
                   conditions instead. Not defaulted by the API server: status is owned by the
                   controller, which always sets phase alongside the conditions.
-                type: string
-              registeredExternalId:
-                description: |-
-                  registeredExternalId is reserved for the future tenant database lifecycle:
-                  the externalId whose tenant-scoped databases were last materialized. It lets
-                  a spec.externalId change remove the previous identity's databases before the
-                  new ones are created and cleanup on deletion if it differs from
-                  spec.externalId. The MVP does not populate it.
                 type: string
             type: object
         required:

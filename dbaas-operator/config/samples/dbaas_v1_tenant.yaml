@@ -2,7 +2,7 @@ apiVersion: dbaas.netcracker.com/v1
 kind: Tenant
 metadata:
   name: tenant-default
-  namespace: cloud-core
+  namespace: my-namespace
 spec:
   operatorNamespace: dbaas
   tenantName: default

@@ -42,7 +42,7 @@ const (
 
 	// EventReasonDatabaseProvisioned is emitted when a InternalDatabase is
 	// successfully provisioned by dbaas-aggregator (either via HTTP 200 sync or
-	// after polls complete with COMPLETED). Type: Normal.
+	// after polling completes with COMPLETED). Type: Normal.
 	EventReasonDatabaseProvisioned = "DatabaseProvisioned"
 
 	// EventReasonTenantRegistered is emitted when a Tenant is reported Ready.

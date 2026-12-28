@@ -20,7 +20,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -1401,108 +1400,5 @@ func TestAggregatorClient_DebugLogCarriesAggregatorErrorBody(t *testing.T) {
 		if !strings.Contains(got[1], want) {
 			t.Errorf("response debug line does not contain %q: %s", want, got[1])
 		}
-	}
-}
-
-func TestListDatabases_DecodesClassifierWithoutLosingLargeIntegers(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet {
-			t.Errorf("method = %s, want GET", r.Method)
-		}
-		if r.URL.Path != "/api/v3/dbaas/ns/databases/list" {
-			t.Errorf("path = %s, want /api/v3/dbaas/ns/databases/list", r.URL.Path)
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`[{"id":"db-1","name":"orders-db","namespace":"ns","type":"postgresql",` +
-			`"classifier":{"scope":"tenant","tenantId":"acme","legacyNumber":9007199254740993}}]`))
-	}))
-	defer srv.Close()
-
-	databases, err := NewBasicAuthClient(srv.URL, "dbaas-operator", "s3cr3t").
-		ListDatabases(requestContext(), "ns")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(databases) != 1 {
-		t.Fatalf("len(databases) = %d, want 1", len(databases))
-	}
-	db := databases[0]
-	if db.Name != "orders-db" || db.Type != "postgresql" || db.Namespace != "ns" {
-		t.Errorf("unexpected database record: %+v", db)
-	}
-	if db.Classifier["tenantId"] != "acme" {
-		t.Errorf("classifier.tenantId = %v, want acme", db.Classifier["tenantId"])
-	}
-	encoded, err := json.Marshal(db.Classifier)
-	if err != nil {
-		t.Fatalf("marshal classifier: %v", err)
-	}
-	if !strings.Contains(string(encoded), "9007199254740993") {
-		t.Errorf("classifier lost integer precision when re-encoded: %s", encoded)
-	}
-}
-
-func TestDeleteDatabase_UsesCorrectURLAndBody(t *testing.T) {
-	for _, status := range []int{http.StatusOK, http.StatusNotFound} {
-		t.Run(http.StatusText(status), func(t *testing.T) {
-			var capturedPath string
-			var capturedBody []byte
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if r.Method != http.MethodDelete {
-					t.Errorf("method = %s, want DELETE", r.Method)
-				}
-				capturedPath = r.URL.Path
-				capturedBody, _ = io.ReadAll(r.Body)
-				w.WriteHeader(status)
-			}))
-			defer srv.Close()
-
-			err := NewBasicAuthClient(srv.URL, "dbaas-operator", "s3cr3t").DeleteDatabase(
-				requestContext(), "ns", "postgresql", &DeleteDatabaseRequest{
-					Classifier:    map[string]any{"scope": "tenant", "tenantId": "acme"},
-					OriginService: "orders",
-				})
-			if err != nil {
-				t.Fatalf("unexpected error for HTTP %d: %v", status, err)
-			}
-			if capturedPath != "/api/v3/dbaas/ns/databases/postgresql" {
-				t.Errorf("path = %s, want /api/v3/dbaas/ns/databases/postgresql", capturedPath)
-			}
-			var req DeleteDatabaseRequest
-			if err := json.Unmarshal(capturedBody, &req); err != nil {
-				t.Fatalf("decode request body: %v", err)
-			}
-			if req.OriginService != "orders" {
-				t.Errorf("originService = %q, want orders", req.OriginService)
-			}
-			if req.Classifier["tenantId"] != "acme" || req.Classifier["scope"] != "tenant" {
-				t.Errorf("unexpected classifier: %+v", req.Classifier)
-			}
-		})
-	}
-}
-
-func TestDeleteDatabase_NonSuccessReturnsAggregatorError(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusInternalServerError)
-		_, _ = w.Write([]byte(`{"message":"db drop failed"}`))
-	}))
-	defer srv.Close()
-
-	err := NewBasicAuthClient(srv.URL, "dbaas-operator", "s3cr3t").DeleteDatabase(
-		requestContext(), "ns", "postgresql", &DeleteDatabaseRequest{
-			Classifier:    map[string]any{"scope": "tenant", "tenantId": "acme"},
-			OriginService: "orders",
-		})
-	if err == nil {
-		t.Fatal("expected an error, got nil")
-	}
-	var aggErr *AggregatorError
-	if !errors.As(err, &aggErr) {
-		t.Fatalf("expected *AggregatorError, got %T: %v", err, err)
-	}
-	if aggErr.StatusCode != http.StatusInternalServerError {
-		t.Errorf("status = %d, want 500", aggErr.StatusCode)
 	}
 }

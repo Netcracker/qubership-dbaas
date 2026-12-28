@@ -36,7 +36,6 @@ import (
 //
 // MVP scope: a Tenant assigned to this operator is reported Ready=True. It adds
 // no finalizer, performs no spec validation, and makes no DBaaS calls.
-// Database materialization and cleanup are left for future DBaaS work.
 type TenantReconciler struct {
 	client.Client
 	Scheme      *runtime.Scheme

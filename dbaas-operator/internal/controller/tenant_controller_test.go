@@ -98,7 +98,6 @@ var _ = Describe("Tenant Controller", func() {
 		Expect(stored.Finalizers).To(BeEmpty())
 		Expect(stored.Status.Phase).To(Equal(dbaasv1.PhaseSucceeded))
 		Expect(stored.Status.ObservedGeneration).To(Equal(stored.Generation))
-		Expect(stored.Status.RegisteredExternalID).To(BeEmpty())
 		Expect(stored.Status.LastRequestID).NotTo(BeEmpty())
 
 		readyCond := findCondition(stored.Status.Conditions, conditionTypeReady)

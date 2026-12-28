@@ -271,8 +271,7 @@ value — it is not recorded in `dbaas_aggregator_requests_total` at all.
 
 `create_database` is the get-or-create call (`PUT /api/v3/dbaas/{ns}/databases`) the
 `InternalDatabase` controller issues to eagerly materialize the concrete
-`{scope=tenant, tenantId}` database for a tenant declaration that pins a `tenantId`. The current `Tenant` MVP makes
-no aggregator calls; tenant-specific operation values can be added when the desired database lifecycle is implemented.
+`{scope=tenant, tenantId}` database for a tenant declaration that pins a `tenantId`.
 
 **`result`** (aggregator call outcome — `dbaas_aggregator_requests_total`):
 
