@@ -18,11 +18,11 @@ package v1
 
 import metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-// TenantSpec defines the desired state of Tenant.
+// DBaaSTenantSpec defines the desired state of DBaaSTenant.
 //
-// A Tenant registers an active tenant in a deployment namespace. The current
+// A DBaaSTenant registers an active tenant in a deployment namespace. The current
 // MVP only reports it Ready.
-type TenantSpec struct {
+type DBaaSTenantSpec struct {
 	// operatorNamespace is the namespace where the dbaas-operator instance
 	// responsible for this resource is deployed. It must match that operator's
 	// CLOUD_NAMESPACE and is immutable after creation.
@@ -49,51 +49,51 @@ type TenantSpec struct {
 	ExternalID string `json:"externalId"`
 }
 
-// TenantStatus defines the observed state of Tenant.
-type TenantStatus struct {
+// DBaaSTenantStatus defines the observed state of DBaaSTenant.
+type DBaaSTenantStatus struct {
 	OperatorStatus `json:",inline"`
 }
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:selectablefield:JSONPath=".spec.operatorNamespace"
-// +kubebuilder:resource:scope=Namespaced,path=tenants,singular=tenant,shortName=dbten,categories=dbaas
+// +kubebuilder:resource:scope=Namespaced,path=dbaastenants,singular=dbaastenant,shortName=dbten,categories=dbaas
 // +kubebuilder:printcolumn:name="Phase",type="string",JSONPath=".status.phase"
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 // +kubebuilder:printcolumn:name="TenantName",type="string",JSONPath=".spec.tenantName"
 // +kubebuilder:printcolumn:name="ExternalId",type="string",JSONPath=".spec.externalId"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 
-// Tenant registers an active tenant in a deployment namespace. The current MVP
+// DBaaSTenant registers an active tenant in a deployment namespace. The current MVP
 // only reports it Ready.
-type Tenant struct {
+type DBaaSTenant struct {
 	metav1.TypeMeta `json:",inline"`
 
 	// metadata is standard object metadata.
 	// +optional
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	// spec defines the desired state of Tenant.
-	Spec TenantSpec `json:"spec"`
+	// spec defines the desired state of DBaaSTenant.
+	Spec DBaaSTenantSpec `json:"spec"`
 
-	// status defines the observed state of Tenant.
+	// status defines the observed state of DBaaSTenant.
 	// +optional
-	Status TenantStatus `json:"status,omitempty"`
+	Status DBaaSTenantStatus `json:"status,omitempty"`
 }
 
-func (t *Tenant) SetObservedGeneration(generation int64) {
+func (t *DBaaSTenant) SetObservedGeneration(generation int64) {
 	t.Status.ObservedGeneration = generation
 }
 
 // +kubebuilder:object:root=true
 
-// TenantList contains a list of Tenant.
-type TenantList struct {
+// DBaaSTenantList contains a list of DBaaSTenant.
+type DBaaSTenantList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []Tenant `json:"items"`
+	Items           []DBaaSTenant `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&Tenant{}, &TenantList{})
+	SchemeBuilder.Register(&DBaaSTenant{}, &DBaaSTenantList{})
 }

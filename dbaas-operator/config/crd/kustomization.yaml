@@ -10,7 +10,7 @@ resources:
 - bases/dbaas.netcracker.com_databaseaccesspolicies.yaml
 - bases/dbaas.netcracker.com_externaldatabases.yaml
 - bases/dbaas.netcracker.com_physicaldatabases.yaml
-- bases/dbaas.netcracker.com_tenants.yaml
+- bases/dbaas.netcracker.com_dbaastenants.yaml
 # +kubebuilder:scaffold:crdkustomizeresource
 
 patches:

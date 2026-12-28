@@ -1,9 +1,0 @@
-apiVersion: dbaas.netcracker.com/v1
-kind: Tenant
-metadata:
-  name: tenant-default
-  namespace: my-namespace
-spec:
-  operatorNamespace: dbaas
-  tenantName: default
-  externalId: 11111111-2222-4333-8444-555555555555

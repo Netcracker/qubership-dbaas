@@ -60,7 +60,7 @@ var _ = Describe("Operator assignment admission", func() {
 		Entry("DatabaseSecretClaim", "DatabaseSecretClaim", "dsc-missing-op-ns"),
 		Entry("MicroserviceBalancingRule", "MicroserviceBalancingRule", dbaasv1.MicroserviceBalancingRuleName),
 		Entry("NamespaceBalancingRule", "NamespaceBalancingRule", dbaasv1.NamespaceBalancingRuleName),
-		Entry("Tenant", "Tenant", "tenant-missing-op-ns"),
+		Entry("DBaaSTenant", "DBaaSTenant", "dbaastenant-missing-op-ns"),
 	)
 
 	DescribeTable("rejects an empty or whitespace-only spec.operatorNamespace",
@@ -82,8 +82,8 @@ var _ = Describe("Operator assignment admission", func() {
 		Entry("MicroserviceBalancingRule whitespace", "MicroserviceBalancingRule", dbaasv1.MicroserviceBalancingRuleName, " "),
 		Entry("NamespaceBalancingRule empty", "NamespaceBalancingRule", dbaasv1.NamespaceBalancingRuleName, ""),
 		Entry("NamespaceBalancingRule whitespace", "NamespaceBalancingRule", dbaasv1.NamespaceBalancingRuleName, " "),
-		Entry("Tenant empty", "Tenant", "tenant-blank-op-ns", ""),
-		Entry("Tenant whitespace", "Tenant", "tenant-space-op-ns", " "),
+		Entry("DBaaSTenant empty", "DBaaSTenant", "dbaastenant-blank-op-ns", ""),
+		Entry("DBaaSTenant whitespace", "DBaaSTenant", "dbaastenant-space-op-ns", " "),
 	)
 
 	DescribeTable("rejects a change to spec.operatorNamespace after creation",
@@ -134,7 +134,7 @@ var _ = Describe("Operator assignment admission", func() {
 				"name": "payments-mongo", "type": "mongodb", "physicalDatabaseId": "mongodb-payments", "order": int64(10),
 			}},
 		}),
-		Entry("Tenant", "Tenant", "tenant-immutable-op-ns", map[string]any{
+		Entry("DBaaSTenant", "DBaaSTenant", "dbaastenant-immutable-op-ns", map[string]any{
 			"operatorNamespace": "assign-a",
 			"tenantName":        "acme",
 			"externalId":        "11111111-2222-4333-8444-555555555555",

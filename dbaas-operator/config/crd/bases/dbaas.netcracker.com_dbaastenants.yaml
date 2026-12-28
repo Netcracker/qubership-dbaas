@@ -4,18 +4,18 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.20.1
-  name: tenants.dbaas.netcracker.com
+  name: dbaastenants.dbaas.netcracker.com
 spec:
   group: dbaas.netcracker.com
   names:
     categories:
     - dbaas
-    kind: Tenant
-    listKind: TenantList
-    plural: tenants
+    kind: DBaaSTenant
+    listKind: DBaaSTenantList
+    plural: dbaastenants
     shortNames:
     - dbten
-    singular: tenant
+    singular: dbaastenant
   scope: Namespaced
   versions:
   - additionalPrinterColumns:
@@ -38,7 +38,7 @@ spec:
     schema:
       openAPIV3Schema:
         description: |-
-          Tenant registers an active tenant in a deployment namespace. The current MVP
+          DBaaSTenant registers an active tenant in a deployment namespace. The current MVP
           only reports it Ready.
         properties:
           apiVersion:
@@ -59,7 +59,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: spec defines the desired state of Tenant.
+            description: spec defines the desired state of DBaaSTenant.
             properties:
               externalId:
                 description: externalId is the tenant identifier, an opaque non-empty
@@ -94,7 +94,7 @@ spec:
             - tenantName
             type: object
           status:
-            description: status defines the observed state of Tenant.
+            description: status defines the observed state of DBaaSTenant.
             properties:
               conditions:
                 description: |-

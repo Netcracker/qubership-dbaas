@@ -8,10 +8,10 @@ rules:
   - dbaas.netcracker.com
   resources:
   - databaseaccesspolicies
+  - dbaastenants
   - externaldatabases
   - internaldatabases
   - physicaldatabases
-  - tenants
   verbs:
   - get
   - list
@@ -21,13 +21,13 @@ rules:
   resources:
   - databaseaccesspolicies/status
   - databasesecretclaims/status
+  - dbaastenants/status
   - externaldatabases/status
   - internaldatabases/status
   - microservicebalancingrules/status
   - namespacebalancingrules/status
   - permanentbalancingrules/status
   - physicaldatabases/status
-  - tenants/status
   verbs:
   - get
   - patch

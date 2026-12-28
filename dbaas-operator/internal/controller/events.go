@@ -45,7 +45,7 @@ const (
 	// after polling completes with COMPLETED). Type: Normal.
 	EventReasonDatabaseProvisioned = "DatabaseProvisioned"
 
-	// EventReasonTenantRegistered is emitted when a Tenant is reported Ready.
+	// EventReasonTenantRegistered is emitted when a DBaaSTenant is reported Ready.
 	// Type: Normal.
 	EventReasonTenantRegistered = "TenantRegistered"
 

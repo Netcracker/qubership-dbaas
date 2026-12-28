@@ -16,8 +16,8 @@ limitations under the License.
 
 package controller
 
-// +kubebuilder:rbac:groups=dbaas.netcracker.com,resources=tenants,verbs=get;list;watch
-// +kubebuilder:rbac:groups=dbaas.netcracker.com,resources=tenants/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=dbaas.netcracker.com,resources=dbaastenants,verbs=get;list;watch
+// +kubebuilder:rbac:groups=dbaas.netcracker.com,resources=dbaastenants/status,verbs=get;update;patch
 
 import (
 	"context"
@@ -32,57 +32,57 @@ import (
 	dbaasv1 "github.com/netcracker/qubership-dbaas/dbaas-operator/api/v1"
 )
 
-// TenantReconciler reconciles Tenant objects.
+// DBaaSTenantReconciler reconciles DBaaSTenant objects.
 //
-// MVP scope: a Tenant assigned to this operator is reported Ready=True. It adds
-// no finalizer, performs no spec validation, and makes no DBaaS calls.
-type TenantReconciler struct {
+// MVP scope: a DBaaSTenant assigned to this operator is reported Ready=True. It
+// adds no finalizer, performs no spec validation, and makes no DBaaS calls.
+type DBaaSTenantReconciler struct {
 	client.Client
 	Scheme      *runtime.Scheme
 	Recorder    record.EventRecorder
 	MyNamespace string
 }
 
-func (r *TenantReconciler) Reconcile(ctx context.Context, req ctrl.Request) (result ctrl.Result, retErr error) {
+func (r *DBaaSTenantReconciler) Reconcile(ctx context.Context, req ctrl.Request) (result ctrl.Result, retErr error) {
 	ctx, requestID := initReconcileContext(ctx)
 
-	tenant := &dbaasv1.Tenant{}
+	tenant := &dbaasv1.DBaaSTenant{}
 	if err := r.Get(ctx, req.NamespacedName, tenant); err != nil {
 		return ctrl.Result{}, client.IgnoreNotFound(err)
 	}
 
 	if !isEligibleForOperator(ctx, tenant.Spec.OperatorNamespace, r.MyNamespace,
-		tenant.Namespace, tenant.Name, "Tenant") {
+		tenant.Namespace, tenant.Name, "DBaaSTenant") {
 		return ctrl.Result{}, nil
 	}
-	recordReconcileTrigger(controllerTEN, triggerSpecChange)
+	recordReconcileTrigger(controllerDBT, triggerSpecChange)
 
 	original := tenant.DeepCopy()
 	defer func() {
 		patchStatusOnExit(ctx, r.Status(), tenant, original, &retErr,
-			func(tenant *dbaasv1.Tenant, _ error) bool {
+			func(tenant *dbaasv1.DBaaSTenant, _ error) bool {
 				return isTerminal(tenant.Status.Conditions, tenant.Generation)
 			},
-			"Tenant")
+			"DBaaSTenant")
 	}()
 
 	tenant.Status.Phase = dbaasv1.PhaseProcessing
 	tenant.Status.LastRequestID = requestID
 
 	markSucceeded(&tenant.Status.Phase, &tenant.Status.Conditions, tenant.Generation, EventReasonTenantRegistered)
-	log.InfoC(ctx, "Tenant registered namespace=%s name=%s externalId=%s requestId=%s",
+	log.InfoC(ctx, "DBaaSTenant registered namespace=%s name=%s externalId=%s requestId=%s",
 		tenant.Namespace, tenant.Name, tenant.Spec.ExternalID, requestID)
 	r.Recorder.Eventf(tenant, corev1.EventTypeNormal, EventReasonTenantRegistered,
-		"tenant registered (externalId=%s, requestId=%s)",
+		"DBaaSTenant registered (externalId=%s, requestId=%s)",
 		tenant.Spec.ExternalID, requestID)
 	return ctrl.Result{}, nil
 }
 
-func (r *TenantReconciler) SetupWithManager(mgr ctrl.Manager, config RateLimiterConfig) error {
+func (r *DBaaSTenantReconciler) SetupWithManager(mgr ctrl.Manager, config RateLimiterConfig) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&dbaasv1.Tenant{},
+		For(&dbaasv1.DBaaSTenant{},
 			builder.WithPredicates(generationOrLifecycleChangedPredicate())).
 		WithOptions(config.controllerOptions()).
-		Named("tenant").
+		Named("dbaastenant").
 		Complete(r)
 }

@@ -232,14 +232,14 @@ appears first and is expanded by default; all detailed rows are collapsed until 
 **`controller`** (lowercase; event/operation metrics):
 `externaldatabase`, `internaldatabase`, `databaseaccesspolicy`, `databasesecretclaim`,
 `microservicebalancingrule`, `namespacebalancingrule`, `permanentbalancingrule`, `balancingrule`,
-`physicaldatabase`, `tenant`.
+`physicaldatabase`, `dbaastenant`.
 
 > The three balancing-rule kinds share one reconciler, so **aggregator-call** metrics group them
 > under `balancingrule`, while **reconcile-trigger** metrics use the per-kind names.
 
 **`kind`** (CamelCase; resource-state metrics):
 `ExternalDatabase`, `InternalDatabase`, `DatabaseAccessPolicy`, `DatabaseSecretClaim`,
-`MicroserviceBalancingRule`, `NamespaceBalancingRule`, `PermanentBalancingRule`, `PhysicalDatabase`, `Tenant`.
+`MicroserviceBalancingRule`, `NamespaceBalancingRule`, `PermanentBalancingRule`, `PhysicalDatabase`, `DBaaSTenant`.
 
 **`trigger`** (what caused a reconcile):
 

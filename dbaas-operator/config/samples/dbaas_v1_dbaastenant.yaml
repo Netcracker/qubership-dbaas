@@ -1,0 +1,17 @@
+apiVersion: dbaas.netcracker.com/v1
+kind: DBaaSTenant
+metadata:
+  name: default
+  namespace: my-namespace
+  labels:
+    app.kubernetes.io/name: tenant-manager
+    app.kubernetes.io/part-of: Cloud-Core
+    app.kubernetes.io/managed-by: operator
+    app.kubernetes.io/managed-by-operator: tenant-manager-operator
+    app.kubernetes.io/processed-by-operator: dbaas-operator
+    deployment.netcracker.com/sessionId: deployment-session-id
+    deployer.cleanup/allow: "true"
+spec:
+  operatorNamespace: dbaas
+  tenantName: default
+  externalId: 11111111-2222-4333-8444-555555555555

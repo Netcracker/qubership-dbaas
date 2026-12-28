@@ -188,7 +188,7 @@ func main() {
 			&dbaasv1.NamespaceBalancingRule{}:    assignedToThisOperator,
 			&dbaasv1.PermanentBalancingRule{}:    assignedToThisOperator,
 			&dbaasv1.PhysicalDatabase{}:          assignedToThisOperator,
-			&dbaasv1.Tenant{}:                    assignedToThisOperator,
+			&dbaasv1.DBaaSTenant{}:               assignedToThisOperator,
 		},
 	}
 
@@ -309,13 +309,13 @@ func main() {
 		os.Exit(1)
 	}
 
-	if err := (&controller.TenantReconciler{
+	if err := (&controller.DBaaSTenantReconciler{
 		Client:      mgr.GetClient(),
 		Scheme:      mgr.GetScheme(),
-		Recorder:    recorderFor(mgr, "tenant", eventsEnabled),
+		Recorder:    recorderFor(mgr, "dbaastenant", eventsEnabled),
 		MyNamespace: cloudNamespace,
 	}).SetupWithManager(mgr, rateLimiterConfig); err != nil {
-		setupLog.Errorf("Failed to create controller controller=Tenant: %v", err)
+		setupLog.Errorf("Failed to create controller controller=DBaaSTenant: %v", err)
 		os.Exit(1)
 	}
 	// +kubebuilder:scaffold:builder
