@@ -17,6 +17,7 @@ import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseRegistryDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseRolesDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.pg.jpa.DatabaseDeclarativeConfigRepository;
+import com.netcracker.cloud.dbaas.repositories.pg.jpa.DatabaseRegistryRepository;
 import com.netcracker.cloud.dbaas.repositories.pg.jpa.LogicalDbOperationErrorRepository;
 import com.netcracker.cloud.dbaas.service.*;
 import com.netcracker.cloud.dbaas.service.composite.CompositeNamespaceService;
@@ -30,6 +31,7 @@ import jakarta.inject.Inject;
 import net.jodah.failsafe.Failsafe;
 import net.jodah.failsafe.RetryPolicy;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.hibernate.exception.GenericJDBCException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +52,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 
 @QuarkusTest
@@ -69,6 +72,8 @@ class DeletionServiceTest {
     DatabaseDbaasRepository databaseDbaasRepository;
     @Inject
     DatabaseRegistryDbaasRepository databaseRegistryDbaasRepository;
+    @InjectSpy
+    DatabaseRegistryRepository databaseRegistryRepository;
     @InjectSpy
     LogicalDbOperationErrorRepository logicalDbOperationErrorRepository;
     @InjectMock
@@ -168,6 +173,24 @@ class DeletionServiceTest {
         });
         assertEquals(0, databaseRegistryDbaasRepository.findAnyLogDbRegistryTypeByNamespace(TEST_NS).size());
         assertFalse(databaseDbaasRepository.findById(database.getId()).isPresent());
+    }
+
+    @Test
+    void testDropRegistry_transactionMarkedForRollbackBeforeLookup() {
+        Database database = new DatabaseBuilder()
+                .registry()
+                .build();
+        databaseRegistryDbaasRepository.saveAnyTypeLogDb(database.getDatabaseRegistry().getFirst());
+
+        doThrow(GenericJDBCException.class).when(databaseRegistryRepository).findByIdOptional(any());
+        boolean dropped = deletionService.dropRegistrySafe(database.getDatabaseRegistry().getFirst(), true);
+        reset(databaseRegistryRepository);
+
+        assertAll(
+                () -> assertFalse(dropped, "dropRegistrySafe result for a transaction marked for rollback"),
+                () -> verifyNoInteractions(dbaasAdapterRESTClient),
+                () -> assertEquals(1, databaseRegistryDbaasRepository.findAnyLogDbRegistryTypeByNamespace(TEST_NS).size(),
+                        "registries left in PostgreSQL"));
     }
 
     @Test
