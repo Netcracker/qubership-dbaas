@@ -21,6 +21,9 @@ it is required to create and use a new users during the database registration.
 **The database must physically exist in the specified physical db. If the database does not exist, then the migration
 will not go through and the API will give an error.**
 
+To find the `physicalDatabaseId` for a request, see
+[How to identify physical database](../FAQ/How%20to%20identify%20physical%20database.md).
+
 ## Without user creation
 
 | HTTP method | PUT                                                                                                                                      |

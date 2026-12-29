@@ -41,5 +41,5 @@ A rule picks its physical database in one of two ways:
   [`NamespaceBalancingRule`](../../../dbaas-operator/docs/resources/balancing-rules.md#namespacebalancingrule) and
   [`PermanentBalancingRule`](../../../dbaas-operator/docs/resources/balancing-rules.md#permanentbalancingrule).
 
-To read the IDs of the registered physical databases, see
-[List registered physical databases](../../api/rest-api.md#list-registered-physical-databases).
+To find the physical database ID, see
+[How to identify physical database](../../FAQ/How%20to%20identify%20physical%20database.md).

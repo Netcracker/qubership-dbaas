@@ -24,7 +24,7 @@ DBAAS_LODB_PER_NAMESPACE_AUTOBALANCE_RULES=postgresql=>postgresql-sample||mongod
 
 The example places new PostgreSQL logical databases in `postgresql-sample` and new MongoDB logical databases in
 `mongo-sample`. To find the physical database ID, see
-[List registered physical databases](../../api/rest-api.md#list-registered-physical-databases).
+[How to identify physical database](../../FAQ/How%20to%20identify%20physical%20database.md).
 
 ## Applying the parameter
 
