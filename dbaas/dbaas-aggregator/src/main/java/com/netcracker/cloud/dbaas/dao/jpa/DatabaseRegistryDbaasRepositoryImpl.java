@@ -87,7 +87,7 @@ public class DatabaseRegistryDbaasRepositoryImpl implements DatabaseRegistryDbaa
         if (StringUtils.isNotBlank(namespace)) {
             List<DatabaseRegistry> databaseRegistries = findAnyLogDbRegistryTypeByNamespace(namespace);
             databaseList = databaseRegistries.stream()
-                    .filter(databaseRegistry -> name.equals(getDatabaseName(databaseRegistry)))
+                    .filter(databaseRegistry -> name.equals(databaseRegistry.getName()))
                     .toList();
         } else {
             databaseList = doGet(() -> databasesRepository.findAnyLogDbTypeByName(name), ex -> {

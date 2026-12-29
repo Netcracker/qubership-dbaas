@@ -190,6 +190,7 @@ public class DBaaService {
         String updatedDbName = updateConnectionPropertiesRequest.getDbName();
         List<DbResource> updatedResources = updateConnectionPropertiesRequest.getResources();
         String role = (String) updateConnectionPropertiesRequest.getConnectionProperties().get(ROLE);
+        String currentDbName = getDatabaseName(databaseRegistry);
         encryption.deletePassword(databaseRegistry.getDatabase(), role);
         List<Map<String, Object>> updatedConnectionProperties = ConnectionPropertiesUtils.replaceConnectionProperties(role,
                 databaseRegistry.getConnectionProperties(), updateConnectionPropertiesRequest.getConnectionProperties());
@@ -208,9 +209,8 @@ public class DBaaService {
             databaseRegistry.setAdapterId(adapterId);
         }
         if (updatedDbName != null && !updatedDbName.isEmpty()) {
-            DatabaseRegistry finalDatabase = databaseRegistry;
             boolean isDbNameProvidedInOldResources = databaseRegistry.getResources().stream()
-                    .anyMatch(dbResource -> dbResource.getName().equals(getDatabaseName(finalDatabase)));
+                    .anyMatch(dbResource -> dbResource.getName().equals(currentDbName));
             if (updatedResources != null && !updatedResources.isEmpty()) {
                 boolean isDbNameProvidedInUpdatedResources = updatedResources.stream()
                         .anyMatch(dbResource -> (dbResource.getName().equals(updatedDbName)));
@@ -366,8 +366,8 @@ public class DBaaService {
 
     private void backupRecord(DatabaseRegistry databaseRegistry) {
         DatabaseHistory databaseHistory = new DatabaseHistory(databaseRegistry);
-        Integer lastVersion = databaseHistoryDbaasRepository.getLastVersionByName(getDatabaseName(databaseRegistry));
-        log.debug("Last version database record with name {} is {}", getDatabaseName(databaseRegistry), lastVersion);
+        Integer lastVersion = databaseHistoryDbaasRepository.getLastVersionByName(databaseRegistry.getName());
+        log.debug("Last version database record with name {} is {}", databaseRegistry.getName(), lastVersion);
         databaseHistory.setVersion(lastVersion == null ? 0 : lastVersion + 1);
         databaseHistory.setChangeAction(DatabaseHistory.ChangeAction.UPDATE_CLASSIFIER);
         databaseHistoryDbaasRepository.save(databaseHistory);
@@ -375,8 +375,8 @@ public class DBaaService {
 
     private void backupRecordForUpdateConnectionProperties(DatabaseRegistry databaseRegistry) {
         DatabaseHistory databaseHistory = new DatabaseHistory(databaseRegistry);
-        Integer lastVersion = databaseHistoryDbaasRepository.getLastVersionByName(getDatabaseName(databaseRegistry));
-        log.debug("Last version database record with name {} is {}", getDatabaseName(databaseRegistry), lastVersion);
+        Integer lastVersion = databaseHistoryDbaasRepository.getLastVersionByName(databaseRegistry.getName());
+        log.debug("Last version database record with name {} is {}", databaseRegistry.getName(), lastVersion);
         databaseHistory.setVersion(lastVersion == null ? 0 : lastVersion + 1);
         databaseHistory.setChangeAction(DatabaseHistory.ChangeAction.UPDATE_CONNECTION_PROPERTIES);
         databaseHistoryDbaasRepository.save(databaseHistory);

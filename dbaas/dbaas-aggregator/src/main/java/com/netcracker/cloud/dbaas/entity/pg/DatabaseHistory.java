@@ -12,8 +12,6 @@ import java.util.Date;
 import java.util.SortedMap;
 import java.util.UUID;
 
-import static com.netcracker.cloud.dbaas.service.DBaaService.getDatabaseName;
-
 @Data
 @NoArgsConstructor
 @Entity(name = "DatabaseHistory")
@@ -45,7 +43,7 @@ public class DatabaseHistory {
         this.database = databaseRegistry.getDatabase();
         this.classifier = databaseRegistry.getClassifier();
         this.type = databaseRegistry.getType();
-        this.name = getDatabaseName(databaseRegistry);
+        this.name = databaseRegistry.getName();
         this.date = new Date();
     }
 

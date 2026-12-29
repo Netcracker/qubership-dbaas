@@ -832,14 +832,14 @@ class DBaaServiceTest {
     }
 
     @Test
-    void testUpdateConnectionProperties_blankOpenSearchName_renameWithNewResourcesKeepsResourcePrefix() {
+    void testUpdateConnectionProperties_blankOpenSearchName_newPrefixWithoutNewResourcesIsRejected() {
         String resourcePrefix = "resourcePrefix";
         String newDbName = "new-db-name";
         DatabaseRegistry registry = blankNamedOpenSearchRegistry(resourcePrefix);
         registry.setResources(new ArrayList<>(List.of(new DbResource("resourcePrefix", resourcePrefix))));
         UpdateConnectionPropertiesRequest request = createUpdateConnectionPropertiesRequest(
                 registry.getClassifier(), "new-username", null, newDbName, null);
-        request.getConnectionProperties().put("resourcePrefix", resourcePrefix);
+        request.getConnectionProperties().put("resourcePrefix", newDbName);
         when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
         when(databaseRegistryDbaasRepository.getDatabaseByClassifierAndType(registry.getClassifier(), registry.getType()))
                 .thenReturn(Optional.of(registry));
@@ -848,41 +848,6 @@ class DBaaServiceTest {
                 InvalidUpdateConnectionPropertiesRequestException.class,
                 () -> dBaaService.updateDatabaseConnectionProperties(request, registry.getType())
         );
-    }
-
-    @Test
-    void updateClassifier_blankOpenSearchName_versionsHistoryByResourcePrefix() {
-        String resourcePrefix = "resourcePrefix";
-        DatabaseRegistry registry = blankNamedOpenSearchRegistry(resourcePrefix);
-        when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
-        when(databaseRegistryDbaasRepository.getDatabaseByClassifierAndType(registry.getClassifier(), registry.getType()))
-                .thenReturn(Optional.of(registry));
-        when(databaseHistoryDbaasRepository.getLastVersionByName(resourcePrefix)).thenReturn(4);
-
-        dBaaService.updateClassifier(registry.getClassifier(), testClassifier(), registry.getType(), false);
-
-        ArgumentCaptor<DatabaseHistory> historyCaptor = ArgumentCaptor.forClass(DatabaseHistory.class);
-        verify(databaseHistoryDbaasRepository).save(historyCaptor.capture());
-        assertEquals(resourcePrefix, historyCaptor.getValue().getName());
-        assertEquals(5, historyCaptor.getValue().getVersion());
-    }
-
-    @Test
-    void updateDatabaseConnectionPropertiesAndResourcesById_blankOpenSearchName_versionsHistoryByResourcePrefix() {
-        String resourcePrefix = "resourcePrefix";
-        DatabaseRegistry registry = blankNamedOpenSearchRegistry(resourcePrefix);
-        Database database = registry.getDatabase();
-        when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
-        when(logicalDbDbaasRepository.getDatabaseDbaasRepository()).thenReturn(databaseDbaasRepository);
-        when(databaseDbaasRepository.findById(database.getId())).thenReturn(Optional.of(database));
-        when(databaseHistoryDbaasRepository.getLastVersionByName(resourcePrefix)).thenReturn(4);
-
-        dBaaService.updateDatabaseConnectionPropertiesAndResourcesById(database.getId(), List.of(), List.of());
-
-        ArgumentCaptor<DatabaseHistory> historyCaptor = ArgumentCaptor.forClass(DatabaseHistory.class);
-        verify(databaseHistoryDbaasRepository).save(historyCaptor.capture());
-        assertEquals(resourcePrefix, historyCaptor.getValue().getName());
-        assertEquals(5, historyCaptor.getValue().getVersion());
     }
 
     private static DatabaseRegistry blankNamedOpenSearchRegistry(String resourcePrefix) {
