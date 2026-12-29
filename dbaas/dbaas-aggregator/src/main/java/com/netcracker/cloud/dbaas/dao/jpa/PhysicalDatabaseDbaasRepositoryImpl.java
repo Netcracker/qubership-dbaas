@@ -112,25 +112,29 @@ public class PhysicalDatabaseDbaasRepositoryImpl implements PhysicalDatabaseDbaa
     public void reloadH2Cache() {
         log.debug("reload physical Database h2");
         List<PhysicalDatabase> foundedDatabases = physicalDatabasesRepository.listAll();
-        h2PhysicalDatabaseRepository.deleteAll();
-        h2PhysicalDatabaseRepository.flush();
-        h2PhysicalDatabaseRepository.merge(foundedDatabases.stream().map(PhysicalDatabase::asH2Entity).toList());
-        h2PhysicalDatabaseRepository.flush();
+        synchronized (getMutex()) {
+            h2PhysicalDatabaseRepository.deleteAll();
+            h2PhysicalDatabaseRepository.flush();
+            h2PhysicalDatabaseRepository.merge(foundedDatabases.stream().map(PhysicalDatabase::asH2Entity).toList());
+            h2PhysicalDatabaseRepository.flush();
+        }
     }
 
     public void reloadH2Cache(String id) {
         log.debug("reload in h2 physical database with id = {}", id);
         Optional<PhysicalDatabase> database = physicalDatabasesRepository.findByIdOptional(id);
-        if (h2PhysicalDatabaseRepository.existsById(id)) {
-            log.debug("delete in h2 physical database with id = {}", id);
-            h2PhysicalDatabaseRepository.deleteById(id);
+        synchronized (getMutex()) {
+            if (h2PhysicalDatabaseRepository.existsById(id)) {
+                log.debug("delete in h2 physical database with id = {}", id);
+                h2PhysicalDatabaseRepository.deleteById(id);
+                h2PhysicalDatabaseRepository.flush();
+            }
+            database.ifPresent(value -> {
+                log.debug("save in h2 physical database = {}", value);
+                h2PhysicalDatabaseRepository.merge(value.asH2Entity());
+            });
             h2PhysicalDatabaseRepository.flush();
         }
-        database.ifPresent(value -> {
-            log.debug("save in h2 physical database = {}", value);
-            h2PhysicalDatabaseRepository.merge(value.asH2Entity());
-        });
-        h2PhysicalDatabaseRepository.flush();
     }
 
     private <T> T doGet(Callable<T> action, Function<Exception, T> rollback) {

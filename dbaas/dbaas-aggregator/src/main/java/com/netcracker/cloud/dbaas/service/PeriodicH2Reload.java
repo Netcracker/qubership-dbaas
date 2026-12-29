@@ -21,11 +21,7 @@ public class PeriodicH2Reload {
     @Transactional
     public void refreshH2Periodically() {
         log.debug("Running periodic h2 synchronization with pg");
-        synchronized (databaseDbaasRepository.getMutex()) {
-            databaseDbaasRepository.reloadH2Cache();
-        }
-        synchronized (physicalDatabaseDbaasRepository.getMutex()) {
-            physicalDatabaseDbaasRepository.reloadH2Cache();
-        }
+        databaseDbaasRepository.reloadH2Cache();
+        physicalDatabaseDbaasRepository.reloadH2Cache();
     }
 }
