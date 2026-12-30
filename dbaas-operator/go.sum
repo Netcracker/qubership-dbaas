@@ -125,10 +125,10 @@ github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee h1:W5t00kpgFd
 github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
-github.com/netcracker/qubership-core-lib-go-error-handling/v3 v3.8.2 h1:RrraxvKW75MG5GEvmNxQJ06GixxU+qZOr2zCSBN5AuE=
-github.com/netcracker/qubership-core-lib-go-error-handling/v3 v3.8.2/go.mod h1:ZmKo44dyn5MYBv0mZgTVr6CxjZUltFraXMNudweMuYI=
-github.com/netcracker/qubership-core-lib-go/v3 v3.16.2 h1:y/z9plnnvidytY1ApSDQOty0Lp2JqiGAeWH98QPhm1c=
-github.com/netcracker/qubership-core-lib-go/v3 v3.16.2/go.mod h1:x2NGSiR8Jmbkuaqzn0/Uw1N1Hg3oIZEfPUNaR6naxO0=
+github.com/netcracker/qubership-core-lib-go-error-handling/v3 v3.8.3 h1:MXrHUeHAiPXlE+lTHGY6QZQQAHdUE7p4HlWWda6cIDI=
+github.com/netcracker/qubership-core-lib-go-error-handling/v3 v3.8.3/go.mod h1:ZmKo44dyn5MYBv0mZgTVr6CxjZUltFraXMNudweMuYI=
+github.com/netcracker/qubership-core-lib-go/v3 v3.16.3 h1:+fPUMMf1YoVexs/cDVZgkH1WHsctbQQehZu1jnRyjr8=
+github.com/netcracker/qubership-core-lib-go/v3 v3.16.3/go.mod h1:xh9OFxZR3lRP3sVf4taX8N0SdzeIvpdhFgOEp/N43Dk=
 github.com/onsi/ginkgo/v2 v2.38.0 h1:kKIXBVu8Leer+emS1ibLtG1oF3Pk4fRRwOpcoBy1vPc=
 github.com/onsi/ginkgo/v2 v2.38.0/go.mod h1:g2QOFkfSCmiM4V6Vid5+ncrIvGhyeiyFwAM7bCwzAJg=
 github.com/onsi/gomega v1.45.1 h1:/VbvP84Fii8RKJNVYS2fvwNj+Wkm98NSHO3TzIgArZ0=
