@@ -8,6 +8,7 @@ rules:
   - dbaas.netcracker.com
   resources:
   - databaseaccesspolicies
+  - dbaastenants
   - externaldatabases
   - internaldatabases
   - physicaldatabases
@@ -20,6 +21,7 @@ rules:
   resources:
   - databaseaccesspolicies/status
   - databasesecretclaims/status
+  - dbaastenants/status
   - externaldatabases/status
   - internaldatabases/status
   - microservicebalancingrules/status

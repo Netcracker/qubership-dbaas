@@ -86,6 +86,7 @@ resource. See them with `kubectl describe` or
 |---------|-------------------------------------|----------------------------------------------------------------------------------|
 | Normal  | `DatabaseProvisioned`               | An `InternalDatabase` was provisioned                                            |
 | Normal  | `ProvisioningStarted`               | An `InternalDatabase` started asynchronous provisioning                          |
+| Normal  | `TenantRegistered`                  | A `DBaaSTenant` was reported ready                                               |
 | Normal  | `DatabaseRegistered`                | An `ExternalDatabase` was registered                                             |
 | Normal  | `PhysicalDatabaseRegistered`        | A `PhysicalDatabase` was registered                                              |
 | Normal  | `PolicyApplied`                     | A `DatabaseAccessPolicy` was applied                                             |

@@ -25,6 +25,7 @@ All resources are namespaced, belong to `dbaas.netcracker.com/v1` and share the 
 | [`NamespaceBalancingRule`](resources/balancing-rules.md)      | `dbnbr`    | Places the databases of a namespace on physical databases          |
 | [`PermanentBalancingRule`](resources/balancing-rules.md)      | `dbpbr`    | Places the databases of listed namespaces permanently              |
 | [`PhysicalDatabase`](resources/physical-database.md)          | `dbpdr`    | Registers a physical database and its adapter                      |
+| [`DBaaSTenant`](resources/dbaas-tenant.md)                    | `dbten`    | Registers a tenant and reports readiness (MVP)                     |
 
 ## Architecture
 

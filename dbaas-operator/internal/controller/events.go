@@ -45,6 +45,10 @@ const (
 	// after polling completes with COMPLETED). Type: Normal.
 	EventReasonDatabaseProvisioned = "DatabaseProvisioned"
 
+	// EventReasonTenantRegistered is emitted when a DBaaSTenant is reported Ready.
+	// Type: Normal.
+	EventReasonTenantRegistered = "TenantRegistered"
+
 	// EventReasonBalancingRuleApplied is emitted when a balancing rule CR is
 	// successfully applied to dbaas-aggregator. Type: Normal.
 	EventReasonBalancingRuleApplied = "BalancingRuleApplied"

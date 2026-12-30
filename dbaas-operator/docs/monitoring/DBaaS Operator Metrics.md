@@ -232,14 +232,14 @@ appears first and is expanded by default; all detailed rows are collapsed until 
 **`controller`** (lowercase; event/operation metrics):
 `externaldatabase`, `internaldatabase`, `databaseaccesspolicy`, `databasesecretclaim`,
 `microservicebalancingrule`, `namespacebalancingrule`, `permanentbalancingrule`, `balancingrule`,
-`physicaldatabase`.
+`physicaldatabase`, `dbaastenant`.
 
 > The three balancing-rule kinds share one reconciler, so **aggregator-call** metrics group them
 > under `balancingrule`, while **reconcile-trigger** metrics use the per-kind names.
 
 **`kind`** (CamelCase; resource-state metrics):
 `ExternalDatabase`, `InternalDatabase`, `DatabaseAccessPolicy`, `DatabaseSecretClaim`,
-`MicroserviceBalancingRule`, `NamespaceBalancingRule`, `PermanentBalancingRule`, `PhysicalDatabase`.
+`MicroserviceBalancingRule`, `NamespaceBalancingRule`, `PermanentBalancingRule`, `PhysicalDatabase`, `DBaaSTenant`.
 
 **`trigger`** (what caused a reconcile):
 
@@ -299,8 +299,8 @@ value — it is not recorded in `dbaas_aggregator_requests_total` at all.
 
 **`phase`** (resource phase): `Unknown`, `Processing`, `WaitingForDependency`, `Succeeded`, `BackingOff`,
 `InvalidConfiguration`. `WaitingForDependency` is used by `InternalDatabase`, while it polls dbaas-aggregator for
-an in-progress async provisioning operation, and by `PhysicalDatabase`, while dbaas-aggregator parks the
-registration until a role migration completes.
+an in-progress async provisioning operation, and by `PhysicalDatabase`, while dbaas-aggregator parks the registration
+until a role migration completes.
 
 **`target_type`** (balancing rules): `microservice` (MicroserviceBalancingRule),
 `rule` (NamespaceBalancingRule), `namespace` (PermanentBalancingRule).
