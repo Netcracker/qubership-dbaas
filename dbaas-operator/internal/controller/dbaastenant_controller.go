@@ -70,11 +70,11 @@ func (r *DBaaSTenantReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 	tenant.Status.LastRequestID = requestID
 
 	markSucceeded(&tenant.Status.Phase, &tenant.Status.Conditions, tenant.Generation, EventReasonTenantRegistered)
-	log.InfoC(ctx, "DBaaSTenant registered namespace=%s name=%s externalId=%s requestId=%s",
-		tenant.Namespace, tenant.Name, tenant.Spec.ExternalID, requestID)
+	log.InfoC(ctx, "DBaaSTenant registered namespace=%s name=%s tenantId=%s requestId=%s",
+		tenant.Namespace, tenant.Name, tenant.Spec.TenantID, requestID)
 	r.Recorder.Eventf(tenant, corev1.EventTypeNormal, EventReasonTenantRegistered,
-		"DBaaSTenant registered (externalId=%s, requestId=%s)",
-		tenant.Spec.ExternalID, requestID)
+		"DBaaSTenant registered (tenantId=%s, requestId=%s)",
+		tenant.Spec.TenantID, requestID)
 	return ctrl.Result{}, nil
 }
 

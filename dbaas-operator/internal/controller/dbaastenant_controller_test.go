@@ -34,8 +34,8 @@ import (
 
 var _ = Describe("DBaaSTenant Controller", func() {
 	const (
-		tenantNS   = "default"
-		externalID = "tenant-ext-1"
+		tenantNS = "default"
+		tenantID = "tenant-ext-1"
 	)
 
 	var (
@@ -44,7 +44,7 @@ var _ = Describe("DBaaSTenant Controller", func() {
 		cleanupObjects []client.Object
 	)
 
-	createDBaaSTenant := func(name, namespace, operatorNamespace, tenantName, externalID string) *dbaasv1.DBaaSTenant {
+	createDBaaSTenant := func(name, namespace, operatorNamespace, tenantName, tenantID string) *dbaasv1.DBaaSTenant {
 		GinkgoHelper()
 		clusterTenant := &dbaasv1.DBaaSTenant{
 			ObjectMeta: metav1.ObjectMeta{
@@ -54,7 +54,7 @@ var _ = Describe("DBaaSTenant Controller", func() {
 			Spec: dbaasv1.DBaaSTenantSpec{
 				OperatorNamespace: operatorNamespace,
 				TenantName:        tenantName,
-				ExternalID:        externalID,
+				TenantID:          tenantID,
 			},
 		}
 		Expect(k8sClient.Create(ctx, clusterTenant)).To(Succeed())
@@ -89,7 +89,7 @@ var _ = Describe("DBaaSTenant Controller", func() {
 
 	It("reports Ready for a claimed DBaaSTenant without adding a finalizer", func() {
 		clusterTenant := createDBaaSTenant("test-tenant-ready", tenantNS,
-			testOperatorNamespace, "acme", externalID)
+			testOperatorNamespace, "acme", tenantID)
 		key := client.ObjectKeyFromObject(clusterTenant)
 
 		stored, result, err := reconcileAndFetchDBaaSTenant(key)
@@ -114,7 +114,7 @@ var _ = Describe("DBaaSTenant Controller", func() {
 
 	It("skips a DBaaSTenant assigned to another operator without mutating it", func() {
 		foreignTenant := createDBaaSTenant("test-tenant-foreign", tenantNS,
-			testForeignOperatorNamespace, "acme", externalID)
+			testForeignOperatorNamespace, "acme", tenantID)
 		key := client.ObjectKeyFromObject(foreignTenant)
 
 		stored, result, err := reconcileAndFetchDBaaSTenant(key)
@@ -125,9 +125,9 @@ var _ = Describe("DBaaSTenant Controller", func() {
 		expectNoRecordedEvent(fakeRecorder.Events)
 	})
 
-	It("converges Ready again after tenantName and externalId updates", func() {
+	It("converges Ready again after tenantName and tenantId updates", func() {
 		clusterTenant := createDBaaSTenant("test-tenant-update", tenantNS,
-			testOperatorNamespace, "acme", externalID)
+			testOperatorNamespace, "acme", tenantID)
 		key := client.ObjectKeyFromObject(clusterTenant)
 
 		stored, _, err := reconcileAndFetchDBaaSTenant(key)
@@ -136,7 +136,7 @@ var _ = Describe("DBaaSTenant Controller", func() {
 		previousGeneration := stored.Generation
 
 		stored.Spec.TenantName = "renamed"
-		stored.Spec.ExternalID = "tenant-ext-updated"
+		stored.Spec.TenantID = "tenant-ext-updated"
 		Expect(k8sClient.Update(ctx, stored)).To(Succeed())
 
 		updated, _, err := reconcileAndFetchDBaaSTenant(key)
@@ -153,7 +153,7 @@ var _ = Describe("DBaaSTenant Controller", func() {
 
 	It("deletes a DBaaSTenant without finalizer cleanup", func() {
 		clusterTenant := createDBaaSTenant("test-tenant-delete", tenantNS,
-			testOperatorNamespace, "acme", externalID)
+			testOperatorNamespace, "acme", tenantID)
 		key := client.ObjectKeyFromObject(clusterTenant)
 
 		stored, _, err := reconcileAndFetchDBaaSTenant(key)

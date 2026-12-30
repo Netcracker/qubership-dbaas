@@ -29,8 +29,8 @@ spec:
     - jsonPath: .spec.tenantName
       name: TenantName
       type: string
-    - jsonPath: .spec.externalId
-      name: ExternalId
+    - jsonPath: .spec.tenantId
+      name: TenantId
       type: string
     - jsonPath: .metadata.creationTimestamp
       name: Age
@@ -62,12 +62,6 @@ spec:
           spec:
             description: spec defines the desired state of DBaaSTenant.
             properties:
-              externalId:
-                description: externalId is the tenant identifier, an opaque non-empty
-                  string.
-                minLength: 1
-                pattern: \S
-                type: string
               operatorNamespace:
                 description: |-
                   operatorNamespace is the namespace where the dbaas-operator instance
@@ -83,6 +77,12 @@ spec:
                 x-kubernetes-validations:
                 - message: spec.operatorNamespace is immutable after creation
                   rule: self == oldSelf
+              tenantId:
+                description: tenantId is the tenant identifier, an opaque non-empty
+                  string.
+                minLength: 1
+                pattern: \S
+                type: string
               tenantName:
                 description: tenantName is the tenant's name in the platform tenant
                   registry.
@@ -90,8 +90,8 @@ spec:
                 pattern: \S
                 type: string
             required:
-            - externalId
             - operatorNamespace
+            - tenantId
             - tenantName
             type: object
           status:

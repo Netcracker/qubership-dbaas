@@ -42,11 +42,11 @@ type DBaaSTenantSpec struct {
 	// +kubebuilder:validation:Pattern=`\S`
 	TenantName string `json:"tenantName"`
 
-	// externalId is the tenant identifier, an opaque non-empty string.
+	// tenantId is the tenant identifier, an opaque non-empty string.
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:Pattern=`\S`
-	ExternalID string `json:"externalId"`
+	TenantID string `json:"tenantId"`
 }
 
 // DBaaSTenantStatus defines the observed state of DBaaSTenant.
@@ -61,7 +61,7 @@ type DBaaSTenantStatus struct {
 // +kubebuilder:printcolumn:name="Phase",type="string",JSONPath=".status.phase"
 // +kubebuilder:printcolumn:name="Ready",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 // +kubebuilder:printcolumn:name="TenantName",type="string",JSONPath=".spec.tenantName"
-// +kubebuilder:printcolumn:name="ExternalId",type="string",JSONPath=".spec.externalId"
+// +kubebuilder:printcolumn:name="TenantId",type="string",JSONPath=".spec.tenantId"
 // +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 
 // DBaaSTenant registers an active tenant in a deployment namespace. The current MVP

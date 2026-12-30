@@ -137,7 +137,7 @@ var _ = Describe("Operator assignment admission", func() {
 		Entry("DBaaSTenant", "DBaaSTenant", "dbaastenant-immutable-op-ns", map[string]any{
 			"operatorNamespace": "assign-a",
 			"tenantName":        "acme",
-			"externalId":        "11111111-2222-4333-8444-555555555555",
+			"tenantId":          "11111111-2222-4333-8444-555555555555",
 		}),
 	)
 })
