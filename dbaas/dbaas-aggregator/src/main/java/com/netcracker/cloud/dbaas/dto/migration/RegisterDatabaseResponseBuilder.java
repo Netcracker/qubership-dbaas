@@ -3,7 +3,7 @@ package com.netcracker.cloud.dbaas.dto.migration;
 import com.netcracker.cloud.dbaas.dto.v3.DatabaseResponseV3ListCP;
 import jakarta.ws.rs.core.Response;
 import lombok.Data;
-import lombok.extern.slf4j.Slf4j;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,7 +14,6 @@ import static jakarta.ws.rs.core.Response.Status.CONFLICT;
 import static jakarta.ws.rs.core.Response.Status.INTERNAL_SERVER_ERROR;
 
 
-@Slf4j
 public class RegisterDatabaseResponseBuilder {
     private Map<String, MigrationResult> body = new HashMap<>();
     private Boolean isFailed = false;
@@ -70,11 +69,18 @@ public class RegisterDatabaseResponseBuilder {
 
 
     @Data
+    @Schema(name = "MigrationResult", description = "The result of the databases registration for one database type")
     public static class MigrationResult {
+        @Schema(description = "Names of the databases that were registered")
         List<String> migrated = new ArrayList<>();
+        @Schema(description = "Details of the databases that were registered")
         List<DatabaseResponseV3ListCP> migratedDbInfo = new ArrayList<>();
+        @Schema(description = "Names of the databases that were not registered because a database with the same classifier " +
+                "and type already exists")
         List<String> conflicted = new ArrayList<>();
+        @Schema(description = "Names of the databases that could not be registered")
         List<String> failed = new ArrayList<>();
+        @Schema(description = "Descriptions of why the failed databases could not be registered")
         List<String> failureReasons = new ArrayList<>();
     }
 }

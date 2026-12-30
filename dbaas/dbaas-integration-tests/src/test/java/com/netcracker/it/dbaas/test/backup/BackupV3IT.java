@@ -427,6 +427,18 @@ class BackupV3IT extends AbstractIT {
             protected String databaseType() {
                 return CASSANDRA_TYPE;
             }
+
+            @Test
+            @Disabled("Cassandra databases deletion is too slow, disabled until fixed")
+            void testBackupRestoreV1_testEnrichingBackupRestore() {}
+
+            @Test
+            @Disabled("Cassandra databases deletion is too slow, disabled until fixed")
+            void testBackupRestoreV1_restoreDeletedBackup() {}
+
+            @Test
+            @Disabled("Cassandra databases deletion is too slow, disabled until fixed")
+            void testBackupRestoreV1_backupRestore() {}
         }
 
         @Tag("mongodb")

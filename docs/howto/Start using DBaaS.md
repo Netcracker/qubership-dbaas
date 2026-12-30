@@ -7,8 +7,8 @@ There are several approaches to using an DBaaS Aggregator that depend on your ca
 You can consume DBaaS Aggregator API in your service via client libraries.
 There is DBaaS client libraries based on different languages and frameworks:
 
-- Spring: https://github.com/Netcracker/qubership-dbaas-client/tree/main/dbaas-client-java
-- Quarkus: https://github.com/Netcracker/qubership-core-quarkus-extensions/tree/main/dbaas-client
+- Spring: https://github.com/Netcracker/qubership-core-java-libs/tree/main/dbaas-client
+- Quarkus: https://github.com/Netcracker/qubership-core-java-libs/tree/main/core-quarkus-extensions/dbaas-client
 - Golang:
     - https://github.com/Netcracker/qubership-core-lib-go-dbaas-postgres-client
     - https://github.com/Netcracker/qubership-core-lib-go-dbaas-mongo-client

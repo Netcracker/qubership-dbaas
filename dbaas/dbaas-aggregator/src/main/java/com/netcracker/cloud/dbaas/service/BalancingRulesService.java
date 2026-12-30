@@ -22,12 +22,17 @@ import lombok.EqualsAndHashCode;
 import org.slf4j.Logger;
 
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class BalancingRulesService {
     static final String PHYSICAL_DATABASE_IDENTIFIER = "phydbid";
     static final String PER_NAMESPACE = "perNamespace";
+    private static final Pattern GENERATED_NAME_SUFFIX = Pattern.compile(
+            "(?:_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})+$");
+    private static final int UUID_LENGTH = 36;
+    private static final int RULE_NAME_MAX_LENGTH = 255;
     private static final Logger log = org.slf4j.LoggerFactory.getLogger(BalancingRulesService.class);
 
     private BalancingRulesDbaasRepository balancingRulesDbaasRepository;
@@ -415,11 +420,20 @@ public class BalancingRulesService {
                 balancingRulesDbaasRepository.findAllRulesByNamespace(sourceNamespace).stream().map(rule -> {
                     PerNamespaceRule perNamespaceRule = new PerNamespaceRule(rule);
                     perNamespaceRule.setNamespace(targetNamespace);
-                    perNamespaceRule.setName(rule.getName() + "_" + UUID.randomUUID());
+                    perNamespaceRule.setName(generateCopyName(rule.getName()));
                     return perNamespaceRule;
                 }).collect(Collectors.toList());
         log.debug("Copied namespaceRules = {}", namespaceRules);
         return balancingRulesDbaasRepository.saveAllNamespaceRules(namespaceRules);
+    }
+
+    private static String generateCopyName(String sourceName) {
+        String baseName = GENERATED_NAME_SUFFIX.matcher(sourceName).replaceFirst("");
+        int maxBaseLength = RULE_NAME_MAX_LENGTH - (UUID_LENGTH + 1);
+        if (baseName.length() > maxBaseLength) {
+            baseName = baseName.substring(0, maxBaseLength);
+        }
+        return baseName + "_" + UUID.randomUUID();
     }
 
     public List<PerMicroserviceRule> copyMicroserviceRule(String sourceNamespace, String targetNamespace) {

@@ -6,6 +6,7 @@ import com.netcracker.cloud.dbaas.entity.shared.AbstractDbState;
 import com.netcracker.cloud.dbaas.exceptions.AdapterException;
 import com.netcracker.cloud.dbaas.repositories.dbaas.LogicalDbDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.pg.jpa.DatabaseDeclarativeConfigRepository;
+import com.netcracker.cloud.dbaas.repositories.pg.jpa.DatabaseRegistryRepository;
 import com.netcracker.cloud.dbaas.repositories.pg.jpa.LogicalDbOperationErrorRepository;
 import com.netcracker.cloud.dbaas.service.composite.CompositeNamespaceService;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -44,6 +45,8 @@ public class DeletionService {
     DBaaService dBaaService;
     @Inject
     AsyncOperations asyncOperations;
+    @Inject
+    DatabaseRegistryRepository databaseRegistryRepository;
 
 
     public static boolean isMarkedForDrop(DatabaseRegistry registry) {
@@ -150,7 +153,7 @@ public class DeletionService {
     }
 
     private void dropRegistry(UUID registryId, boolean force) {
-        Optional<DatabaseRegistry> optionalRegistry = logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository().findDatabaseRegistryById(registryId);
+        Optional<DatabaseRegistry> optionalRegistry = databaseRegistryRepository.findByIdOptional(registryId);
         if (optionalRegistry.isEmpty()) {
             log.warn("Registry with id {} does not exist, no deletion performed", registryId);
             return;

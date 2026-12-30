@@ -17,7 +17,6 @@ import com.netcracker.cloud.dbaas.exceptions.OnMicroserviceBalancingRuleExceptio
 import com.netcracker.cloud.dbaas.repositories.dbaas.BalancingRulesDbaasRepository;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseDbaasRepository;
 import lombok.extern.slf4j.Slf4j;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,6 +50,9 @@ public class BalancingRulesServiceTest {
 
     @InjectMocks
     private BalancingRulesService balancingRulesService = new BalancingRulesService(balancingRulesDbaasRepository, physicalDatabasesService, databaseDbaasRepository, false);
+
+    private static final int UUID_LENGTH = 36;
+    private static final int RULE_NAME_MAX_LENGTH = 255;
 
     private final String TEST_NAMESPACE = "test-namespace";
     private final String TEST_DB_TYPE = "test-db-type";
@@ -201,7 +203,7 @@ public class BalancingRulesServiceTest {
     @Test
     void testGetOnMicroserviceBalancingRules() {
         when(balancingRulesDbaasRepository.findPerMicroserviceByNamespace(TEST_NAMESPACE)).
-            thenReturn(Collections.singletonList(getPerMicroserviceRuleSample()));
+                thenReturn(Collections.singletonList(getPerMicroserviceRuleSample()));
 
         var onMicroserviceBalancingRules = balancingRulesService.getOnMicroserviceBalancingRules(TEST_NAMESPACE);
 
@@ -608,6 +610,71 @@ public class BalancingRulesServiceTest {
     }
 
     @Test
+    void testCopyNamespaceRule_afterManyWarmups_nameFitsNameColumn() {
+        List<PerNamespaceRule> activeRules = new ArrayList<>(List.of(new PerNamespaceRule(
+                "dev-ns-origin_postgresql", 0L, "postgresql", "dev-ns-origin", "postgresql-core:postgres", RuleType.NAMESPACE)));
+        when(balancingRulesDbaasRepository.findAllRulesByNamespace(anyString())).thenAnswer(_ -> activeRules);
+        when(balancingRulesDbaasRepository.saveAllNamespaceRules(any())).thenAnswer(invocation -> {
+            Iterable<PerNamespaceRule> copiedRules = invocation.getArgument(0);
+            activeRules.clear();
+            copiedRules.forEach(activeRules::add);
+            return activeRules;
+        });
+
+        for (int warmupNumber = 1; warmupNumber <= 10; warmupNumber++) {
+            balancingRulesService.copyNamespaceRule("active-namespace", "candidate-namespace");
+            String copiedName = activeRules.get(0).getName();
+            assertTrue(copiedName.length() <= RULE_NAME_MAX_LENGTH,
+                    "warmup " + warmupNumber + " produced a " + copiedName.length() + "-character rule name, "
+                            + "per_namespace_rule.name allows " + RULE_NAME_MAX_LENGTH + ": " + copiedName);
+        }
+    }
+
+    @Test
+    void testCopyNamespaceRule_whenSourceNameHasSuffixChain_copyKeepsBaseNameAndOneSuffix() {
+        String baseName = "dev-ns-origin-postgresql";
+        String nameWithManyUUIDs = withGeneratedSuffixes(baseName, 6);
+        PerNamespaceRule sourceRule = new PerNamespaceRule(
+                nameWithManyUUIDs, 0L, TEST_DB_TYPE, TEST_NAMESPACE, TEST_DB_ID, RuleType.NAMESPACE);
+        when(balancingRulesDbaasRepository.findAllRulesByNamespace(TEST_NAMESPACE)).thenReturn(List.of(sourceRule));
+        List<PerNamespaceRule> savedRules = new ArrayList<>();
+        when(balancingRulesDbaasRepository.saveAllNamespaceRules(any())).thenAnswer(invocation -> {
+            Iterable<PerNamespaceRule> copiedRules = invocation.getArgument(0);
+            copiedRules.forEach(savedRules::add);
+            return savedRules;
+        });
+
+        balancingRulesService.copyNamespaceRule(TEST_NAMESPACE, "target-namespace");
+
+        String copiedName = savedRules.get(0).getName();
+        assertAll(
+                () -> assertTrue(copiedName.startsWith(baseName), copiedName),
+                () -> assertEquals(baseName.length() + 1 + UUID_LENGTH, copiedName.length()));
+    }
+
+    @Test
+    void testCopyNamespaceRule_whenBaseNameIsTooLong_copyKeepsTrimmedBaseName() {
+        int maxBaseLength = RULE_NAME_MAX_LENGTH - (UUID_LENGTH + 1);
+        String veryLongName = "a".repeat(maxBaseLength + 1);
+        PerNamespaceRule sourceRule = new PerNamespaceRule(
+                veryLongName, 0L, TEST_DB_TYPE, TEST_NAMESPACE, TEST_DB_ID, RuleType.NAMESPACE);
+        when(balancingRulesDbaasRepository.findAllRulesByNamespace(TEST_NAMESPACE)).thenReturn(List.of(sourceRule));
+        List<PerNamespaceRule> savedRules = new ArrayList<>();
+        when(balancingRulesDbaasRepository.saveAllNamespaceRules(any())).thenAnswer(invocation -> {
+            Iterable<PerNamespaceRule> copiedRules = invocation.getArgument(0);
+            copiedRules.forEach(savedRules::add);
+            return savedRules;
+        });
+
+        balancingRulesService.copyNamespaceRule(TEST_NAMESPACE, "target-namespace");
+
+        String copiedName = savedRules.get(0).getName();
+        assertAll(
+                () -> assertTrue(copiedName.startsWith("a".repeat(maxBaseLength) + "_"), copiedName),
+                () -> assertEquals(RULE_NAME_MAX_LENGTH, copiedName.length()));
+    }
+
+    @Test
     void testCopyMicroserviceRule() {
         PerMicroserviceRule firstRule = getPerMicroserviceRuleSample();
         when(balancingRulesDbaasRepository.findPerMicroserviceByNamespaceWithMaxGeneration(TEST_NAMESPACE)).thenReturn(Arrays.asList(firstRule));
@@ -788,6 +855,14 @@ public class BalancingRulesServiceTest {
         assertEquals(DebugRulesDbTypeData.NO_SUITABLE_DATABASE_RULE_INFO, dbTypeData.getAppliedRuleInfo());
     }
 
+
+    private String withGeneratedSuffixes(String baseName, int count) {
+        StringBuilder name = new StringBuilder(baseName);
+        for (int i = 0; i < count; i++) {
+            name.append('_').append(UUID.randomUUID());
+        }
+        return name.toString();
+    }
 
     private PerNamespaceRule getPerNamespaceRuleSample() {
         return new PerNamespaceRule("test-rule", 1L, TEST_DB_TYPE, TEST_NAMESPACE, "test-phybid", RuleType.NAMESPACE);

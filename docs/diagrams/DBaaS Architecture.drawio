@@ -1,0 +1,267 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36" scale="1" border="0">
+  <diagram id="5687dccd-28b2-6f60-b45c-1b075d4d02ab" name="Page-1">
+    <mxGraphModel dx="3062" dy="1181" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="54" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#dae8fc;strokeColor=#6c8ebf;size=32;" value="" vertex="1">
+          <mxGeometry height="238" width="280" x="463.53999999999996" y="801.15" as="geometry" />
+        </mxCell>
+        <mxCell id="47" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#e1d5e7;strokeColor=#9673a6;size=32;" value="" vertex="1">
+          <mxGeometry height="103" width="160" x="-439.94" y="551.5" as="geometry" />
+        </mxCell>
+        <mxCell id="45" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f8cecc;strokeColor=#b85450;size=28;" value="" vertex="1">
+          <mxGeometry height="185.5" width="552" x="-168" y="521.5" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#ffe6cc;strokeColor=#d79b00;size=28;" value="" vertex="1">
+          <mxGeometry height="323.44" width="552" x="-450" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="text;html=1;spacingTop=0;spacing=2;fontSize=15;" value="&lt;span style=&quot;color: rgb(0 , 0 , 0) ; font-family: &amp;#34;helvetica&amp;#34; ; font-size: 12px ; font-style: normal ; font-weight: 400 ; letter-spacing: normal ; text-align: center ; text-indent: 0px ; text-transform: none ; white-space: nowrap ; word-spacing: 0px ; display: inline ; float: none&quot;&gt;Functional Project A&amp;nbsp;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="43.71" width="219.7" x="-370" y="117.15" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#dae8fc;strokeColor=#6c8ebf;size=37;" value="" vertex="1">
+          <mxGeometry height="238" width="280" x="80" y="802" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#dae8fc;strokeColor=#6c8ebf;size=32;" value="" vertex="1">
+          <mxGeometry height="238" width="268.49" x="-355.31" y="802.72" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" style="verticalLabelPosition=bottom;html=1;verticalAlign=top;strokeColor=none;fillColor=#00BEF2;shape=mxgraph.azure.database;" value="" vertex="1">
+          <mxGeometry height="90" width="70" x="159" y="933" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" style="verticalLabelPosition=bottom;html=1;verticalAlign=top;strokeColor=none;fillColor=#00BEF2;shape=mxgraph.azure.database;" value="" vertex="1">
+          <mxGeometry height="90" width="67.12" x="-293.71000000000004" y="933" as="geometry" />
+        </mxCell>
+        <object label="Functional Service A" id="2">
+          <mxCell parent="1" style="shape=component;align=left;spacingLeft=36;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+            <mxGeometry height="72" width="201.6" x="-361.6" y="170" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="3" parent="1" style="shape=component;align=left;spacingLeft=36;fillColor=#dae8fc;strokeColor=#6c8ebf;gradientColor=#F19C99;gradientDirection=north;" value="DBaaS Postgres Adapter" vertex="1">
+          <mxGeometry height="60" width="194.66" x="-318.39" y="857" as="geometry" />
+        </mxCell>
+        <mxCell id="34" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;startArrow=none;startFill=0;entryX=1.014;entryY=0.642;entryDx=0;entryDy=0;entryPerimeter=0;" target="20">
+          <mxGeometry relative="1" x="-0.5879" as="geometry">
+            <Array as="points">
+              <mxPoint x="33.4" y="990.8" />
+            </Array>
+            <mxPoint x="33.42" y="750" as="sourcePoint" />
+            <mxPoint x="-70" y="990" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="105" connectable="0" parent="34" style="text;html=1;resizable=0;points=[];align=center;verticalAlign=middle;labelBackgroundColor=#ffffff;rotation=270;" value="&lt;span&gt;DBaaS Storage&lt;/span&gt;" vertex="1">
+          <mxGeometry relative="1" x="-0.4758" y="-1" as="geometry">
+            <mxPoint x="-2" y="70" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="35" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="3">
+          <mxGeometry relative="1" x="-0.0642" as="geometry">
+            <mxPoint x="180" y="750" as="sourcePoint" />
+            <mxPoint x="-76.44" y="726.72" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="53" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;jettySize=auto;orthogonalLoop=1;exitDx=0;exitDy=0;entryX=0.587;entryY=0.007;entryDx=0;entryDy=0;entryPerimeter=0;" target="28">
+          <mxGeometry relative="1" x="-0.0401" as="geometry">
+            <Array as="points">
+              <mxPoint x="189" y="750" />
+              <mxPoint x="242.6" y="750" />
+            </Array>
+            <mxPoint x="189.00000000000045" y="661" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="25" parent="1" style="shape=component;align=left;spacingLeft=36;fillColor=#f8cecc;strokeColor=#b85450;gradientDirection=north;" value="DBaaS Aggregator" vertex="1">
+          <mxGeometry height="72" width="188" x="132" y="589" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" style="text;html=1;spacingTop=0;spacing=2;fontSize=15;" value="&lt;span style=&quot;color: rgb(0 , 0 , 0) ; font-family: &amp;#34;helvetica&amp;#34; ; font-size: 12px ; font-style: normal ; font-weight: 400 ; letter-spacing: normal ; text-align: center ; text-indent: 0px ; text-transform: none ; white-space: nowrap ; word-spacing: 0px ; display: inline ; float: none&quot;&gt;Mongo Project&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="88" x="124" y="802.72" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" style="text;html=1;spacingTop=0;spacing=2;fontSize=15;" value="&lt;span style=&quot;color: rgb(0 , 0 , 0) ; font-family: &amp;#34;helvetica&amp;#34; ; font-size: 12px ; font-style: normal ; font-weight: 400 ; letter-spacing: normal ; text-align: center ; text-indent: 0px ; text-transform: none ; white-space: nowrap ; word-spacing: 0px ; display: inline ; float: none&quot;&gt;Influx / Grafana&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="100" x="-409.94" y="551.5" as="geometry" />
+        </mxCell>
+        <mxCell id="31" edge="1" parent="1" source="28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;exitX=0.738;exitY=1.003;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="19">
+          <mxGeometry relative="1" x="-0.2262" as="geometry">
+            <mxPoint x="261" y="921" as="sourcePoint" />
+            <mxPoint x="229" y="956" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="28" parent="1" style="shape=component;align=left;spacingLeft=36;fillColor=#dae8fc;strokeColor=#6c8ebf;gradientColor=#F19C99;gradientDirection=north;" value="DBaaS Mongo Adapter" vertex="1">
+          <mxGeometry height="60" width="202" x="124" y="857" as="geometry" />
+        </mxCell>
+        <mxCell id="37" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#ffe6cc;strokeColor=#d79b00;size=28;" value="" vertex="1">
+          <mxGeometry height="323.44" width="537.02" x="199" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="44" edge="1" parent="1" source="38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.57;exitY=1.001;entryX=0.5;entryY=0;jettySize=auto;orthogonalLoop=1;entryDx=0;entryDy=0;exitDx=0;exitDy=0;exitPerimeter=0;">
+          <mxGeometry relative="1" x="-0.1138" as="geometry">
+            <Array as="points">
+              <mxPoint x="580.1" y="490" />
+              <mxPoint x="250" y="490" />
+            </Array>
+            <mxPoint x="591.2949999999998" y="358.99999999999994" as="sourcePoint" />
+            <mxPoint x="250" y="589" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="38" parent="1" style="shape=component;align=center;spacingLeft=36;fillColor=#fff2cc;strokeColor=#d6b656;gradientColor=#ffd966;" value="DBaaS Agent" vertex="1">
+          <mxGeometry height="73.11" width="139.41" x="500.59" y="285.89" as="geometry" />
+        </mxCell>
+        <mxCell id="39" parent="1" style="text;html=1;spacingTop=0;spacing=2;fontSize=15;" value="&lt;span style=&quot;color: rgb(0 , 0 , 0) ; font-family: &amp;#34;helvetica&amp;#34; ; font-size: 12px ; font-style: normal ; font-weight: 400 ; letter-spacing: normal ; text-align: center ; text-indent: 0px ; text-transform: none ; white-space: nowrap ; word-spacing: 0px ; display: inline ; float: none&quot;&gt;Functional Project B&amp;nbsp;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="36.56" width="155.66" x="274.70000000000005" y="117.15" as="geometry" />
+        </mxCell>
+        <mxCell id="40" edge="1" parent="1" source="70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" target="38">
+          <mxGeometry relative="1" x="0.3441" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="254.2" />
+              <mxPoint x="460" y="307.8" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="41" parent="1" style="shape=component;align=left;spacingLeft=36;fillColor=#fff2cc;strokeColor=#d6b656;" value="Functional Service B" vertex="1">
+          <mxGeometry height="73.11" width="165.39" x="453.89" y="169.44" as="geometry" />
+        </mxCell>
+        <mxCell id="42" edge="1" parent="1" source="43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0;entryY=0.7;jettySize=auto;orthogonalLoop=1;" target="38">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <object label="Functional Service A" id="43">
+          <mxCell parent="1" style="shape=component;align=left;spacingLeft=36;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1">
+            <mxGeometry height="73.11" width="161.49" x="244.54" y="168.89" as="geometry" />
+          </mxCell>
+        </object>
+        <mxCell id="63" edge="1" parent="1" source="45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;entryX=1;entryY=0.5;jettySize=auto;orthogonalLoop=1;entryDx=0;entryDy=16;entryPerimeter=0;exitX=-0.002;exitY=0.526;exitDx=0;exitDy=0;exitPerimeter=0;" target="47">
+          <mxGeometry relative="1" x="-0.3564" as="geometry">
+            <Array as="points" />
+            <mxPoint x="-170" y="660.5" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="48" parent="1" style="text;html=1;spacingTop=0;spacing=2;fontSize=15;" value="&lt;span style=&quot;color: rgb(0 , 0 , 0) ; font-family: &amp;#34;helvetica&amp;#34; ; font-size: 12px ; font-style: normal ; font-weight: 400 ; letter-spacing: normal ; text-align: center ; text-indent: 0px ; text-transform: none ; white-space: nowrap ; word-spacing: 0px ; display: inline ; float: none&quot;&gt;Postgres Project&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="99.73" x="-321.76" y="802.72" as="geometry" />
+        </mxCell>
+        <mxCell id="55" parent="1" style="verticalLabelPosition=bottom;html=1;verticalAlign=top;strokeColor=none;fillColor=#00BEF2;shape=mxgraph.azure.database;" value="" vertex="1">
+          <mxGeometry height="90" width="70" x="526.55" y="929.15" as="geometry" />
+        </mxCell>
+        <mxCell id="56" edge="1" parent="1" source="57" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.562;exitY=1.011;entryX=1.007;entryY=0.418;entryPerimeter=0;jettySize=auto;orthogonalLoop=1;exitDx=0;exitDy=0;exitPerimeter=0;entryDx=0;entryDy=0;" target="55">
+          <mxGeometry relative="1" x="-0.2194" as="geometry" />
+        </mxCell>
+        <mxCell id="57" parent="1" style="shape=component;align=left;spacingLeft=36;fillColor=#dae8fc;strokeColor=#6c8ebf;gradientColor=#F19C99;gradientDirection=north;" value="DBaaS Adapter" vertex="1">
+          <mxGeometry height="60" width="203" x="516.55" y="855.15" as="geometry" />
+        </mxCell>
+        <mxCell id="58" parent="1" style="text;html=1;spacingTop=0;spacing=2;fontSize=15;" value="&lt;div style=&quot;text-align: center&quot;&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;&lt;font face=&quot;helvetica&quot;&gt;Database Project&lt;/font&gt;&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="104" x="493.53999999999996" y="801.15" as="geometry" />
+        </mxCell>
+        <mxCell id="69" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="dbaas-client" vertex="1">
+          <mxGeometry height="36.56" width="97.29" x="286.71" y="226.82" as="geometry" />
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-143" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;entryX=0.997;entryY=0.634;entryDx=0;entryDy=0;entryPerimeter=0;" target="55">
+          <mxGeometry relative="1" x="-0.0579" as="geometry">
+            <Array as="points">
+              <mxPoint x="790" y="242.6" />
+              <mxPoint x="790" y="986.2" />
+            </Array>
+            <mxPoint x="493.8099999999997" y="242.54999999999993" as="sourcePoint" />
+            <mxPoint x="602.75" y="972.4499999999999" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-153" connectable="0" parent="7uxa8puM_AttLFe7yEZM-143" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=17;defaultLabelBackgroundColor=page;labelPadding=0 4;fontStyle=0" value="Connects to logical db" vertex="1">
+          <mxGeometry relative="1" x="0.2291" as="geometry">
+            <mxPoint y="-107" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="70" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="dbaas-client" vertex="1">
+          <mxGeometry height="36.56" width="97.29" x="486.78" y="226.82" as="geometry" />
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-145" edge="1" parent="1" source="sRsIWy5J2GuRQH3NLuy5-105" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.762;exitY=-0.003;exitDx=0;exitDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;exitPerimeter=0;" target="7uxa8puM_AttLFe7yEZM-120">
+          <mxGeometry relative="1" x="-0.0009" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-147" connectable="0" parent="7uxa8puM_AttLFe7yEZM-145" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Creates" vertex="1">
+          <mxGeometry relative="1" x="0.0133" as="geometry">
+            <mxPoint y="3" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-159" edge="1" parent="1" source="sRsIWy5J2GuRQH3NLuy5-105" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.929;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;exitPerimeter=0;" target="25">
+          <mxGeometry relative="1" x="0.1032" as="geometry" />
+        </mxCell>
+        <mxCell id="sRsIWy5J2GuRQH3NLuy5-105" parent="1" style="shape=component;align=left;spacingLeft=36;fillColor=#f8cecc;strokeColor=#b85450;gradientDirection=north;" value="DBaaS Operator" vertex="1">
+          <mxGeometry height="72" width="150" x="-109.33" y="589" as="geometry" />
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-105" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="CR - InternalDatabase" vertex="1">
+          <mxGeometry height="60" width="160" x="-399.94" y="359" as="geometry" />
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-106" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="CR - DatabaseSecretClaim" vertex="1">
+          <mxGeometry height="60" width="160" x="-400" y="277.14" as="geometry" />
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-114" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.391;exitY=-0.009;jettySize=auto;orthogonalLoop=1;startArrow=none;startFill=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;">
+          <mxGeometry relative="1" x="-0.2392" as="geometry">
+            <Array as="points">
+              <mxPoint x="-50.7" y="470" />
+              <mxPoint x="-130" y="470" />
+              <mxPoint x="-130" y="307.8" />
+            </Array>
+            <mxPoint x="-50.680000000000064" y="589.0020000000001" as="sourcePoint" />
+            <mxPoint x="-240" y="307.78999999999996" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-160" connectable="0" parent="7uxa8puM_AttLFe7yEZM-114" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="Watches" vertex="1">
+          <mxGeometry relative="1" x="-0.2987" y="1" as="geometry">
+            <mxPoint x="7" y="-1" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-126" edge="1" parent="1" source="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="7uxa8puM_AttLFe7yEZM-120">
+          <mxGeometry relative="1" x="0.0138" as="geometry" />
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-128" connectable="0" parent="7uxa8puM_AttLFe7yEZM-126" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Mounts" vertex="1">
+          <mxGeometry relative="1" x="-0.3917" y="-3" as="geometry">
+            <mxPoint y="-3" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-120" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Secret - credentials for DB" vertex="1">
+          <mxGeometry height="60" width="150" x="-70" y="285.89" as="geometry" />
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-134" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="20">
+          <mxGeometry relative="1" x="0.0721" as="geometry">
+            <Array as="points">
+              <mxPoint x="-321.7" y="251" />
+              <mxPoint x="-540" y="251" />
+              <mxPoint x="-540" y="978" />
+            </Array>
+            <mxPoint x="-321.75" y="255.24" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-136" connectable="0" parent="7uxa8puM_AttLFe7yEZM-134" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=fontFamily,fontColor,fontStyle,textOpacity,labelBorderColor,labelBorderWidth,labelBackgroundColor,defaultLabelBackgroundColor,labelPadding;fontSize=17;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="Connects to logical db" vertex="1">
+          <mxGeometry relative="1" x="-0.0718" y="2" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-158" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;entryX=0.5;entryY=1;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="69" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.2844" as="geometry">
+            <Array as="points">
+              <mxPoint x="325.5" y="420" />
+              <mxPoint x="325.5" y="263.4" />
+            </Array>
+            <mxPoint x="790" y="420" as="sourcePoint" />
+            <mxPoint x="578.41" y="390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-161" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="dbaas-client" vertex="1">
+          <mxGeometry height="36.56" width="100" x="-322.83" y="226.82" as="geometry" />
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-164" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;entryX=1.002;entryY=0.515;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;entryPerimeter=0;" target="7uxa8puM_AttLFe7yEZM-105" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.0012" as="geometry">
+            <Array as="points">
+              <mxPoint x="-150" y="390" />
+            </Array>
+            <mxPoint x="-130" y="390" as="sourcePoint" />
+            <mxPoint x="-50" y="410" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7uxa8puM_AttLFe7yEZM-169" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;entryX=0.5;entryY=0;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="57" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.068" as="geometry">
+            <mxPoint x="180" y="750" as="sourcePoint" />
+            <mxPoint x="313.54" y="779.15" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="YSZq9FTu9BB_-g447TzR-106" edge="1" parent="1" source="3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.996;entryY=0.407;entryDx=0;entryDy=0;entryPerimeter=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

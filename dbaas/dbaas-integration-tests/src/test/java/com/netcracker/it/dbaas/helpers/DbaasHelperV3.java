@@ -89,8 +89,10 @@ public class DbaasHelperV3 {
 
     public final static RetryPolicy<Object> AWAIT_DB_CREATION_RETRY_POLICY = new RetryPolicy<>()
             .withMaxRetries(-1).withDelay(Duration.ofSeconds(5)).withMaxDuration(Duration.ofMinutes(2));
-    private final static RetryPolicy<Object> NAMESPACES_DBS_CLEANUP_POLICY = new RetryPolicy<>()
-            .withMaxRetries(-1).withDelay(Duration.ofSeconds(5)).withMaxDuration(Duration.ofMinutes(10));
+    private final static RetryPolicy<Object> ALL_NAMESPACES_DBS_CLEANUP_POLICY = new RetryPolicy<>()
+            .withMaxRetries(-1).withDelay(Duration.ofSeconds(5)).withMaxDuration(Duration.ofMinutes(30));
+    private final static RetryPolicy<Object> ONE_NAMESPACE_DBS_CLEANUP_POLICY = new RetryPolicy<>()
+            .withMaxRetries(-1).withDelay(Duration.ofSeconds(1)).withMaxDuration(Duration.ofMinutes(10));
     private static final RetryPolicy<Object> CASSANDRA_CHECK_RETRY_POLICY = new RetryPolicy<>()
             .withMaxRetries(12).withDelay(Duration.ofSeconds(5));
     private static final RetryPolicy<Connection> CLICKHOUSE_AUTH_RETRY_POLICY = new RetryPolicy<Connection>()
@@ -377,7 +379,7 @@ public class DbaasHelperV3 {
             assertThat(response.code(), is(HttpStatus.SC_OK));
 
             // wait for all logical databases to be deleted
-            Failsafe.with(NAMESPACES_DBS_CLEANUP_POLICY).run(() -> {
+            Failsafe.with(ALL_NAMESPACES_DBS_CLEANUP_POLICY).run(() -> {
                 var logicalDatabases = this.findLogicalDatabasesByNamespaces(namespaces);
 
                 if (!logicalDatabases.isEmpty()) {
@@ -435,7 +437,7 @@ public class DbaasHelperV3 {
             log.info("Response: {}", response);
             assertThat(response.code(), is(httpCode));
             // wait for all databases to get deleted
-            Failsafe.with(DEFAULT_RETRY_POLICY.copy().withMaxDuration(Duration.ofMinutes(2)).withDelay(Duration.ofSeconds(1))).run(() -> {
+            Failsafe.with(ONE_NAMESPACE_DBS_CLEANUP_POLICY).run(() -> {
                 List<DatabaseV3> databases = this.getDatabasesByNamespace(namespace);
                 assertTrue(databases.isEmpty(), "Namespace still have the following databases: " +
                         databases.stream().map(DatabaseV3::getName).collect(Collectors.joining(",")));

@@ -56,12 +56,6 @@ This table contains minimal supported versions:
 
 ### Upgrade Specifics
 
-- If you update from 3.17.0 or older version then migration procedure to v3 classifier will be performed. If there is
-  incorrect classifier, update won't be performed. So, it's highly recommended to check microservices' classifiers and
-  update to correct classifier by procedure: [Classifier v3 migration process](./Classifier%20v3%20migration%20process.md).  
-  By incorrect classifier we mean a classifier which does contains such necessary fields as 'microserviceName',
-  'isService' or 'isServiceDb', 'tenantId' in case of tenant database.
-
 - If you upgrade from version 3.x.x to 4.x.x, then it's strongly recommended doing via 4.2.0 version as it allows to
   avoid
   some problems in case if there are databases with incorrect classifiers.
@@ -115,10 +109,13 @@ The suggested namespace name for DBaaS Aggregator is `dbaas`.
 #### Enable Namespace-Level mTLS
 
 To enable mTLS between DBaaS and services in business namespaces, the platform administrator must install Istio Ambient Mesh and enroll the DBaaS namespace and each business namespace that communicates with DBaaS.
-Add the Ambient Mesh label to each namespace:
+Read about it more in [Namespace Enrollment into Istio Ambient Mesh](https://github.com/Netcracker/qubership-istio/blob/main/docs/public/namespace-enrollment.md). 
+
+Add the Ambient Mesh labels to each namespace:
 
 ```bash
 kubectl label namespace <namespace> istio.io/dataplane-mode=ambient --overwrite
+kubectl label namespace <namespace> istio.io/use-waypoint: waypoint --overwrite
 ```
 
 The namespace label enrolls all workloads in that namespace. Do not add Istio labels to the DBaaS Deployments or pod templates.
@@ -128,6 +125,10 @@ The ztunnel data plane transparently secures communication between enrolled work
 The namespace label does not install Istio. On a cluster without the Istio Ambient data plane and ztunnel, the label does not enable TLS.
 
 ### Configuration
+
+#### Configure disaster recovery
+
+To configure disaster recovery for DBaaS read the following [documentation](Configure%20disaster%20recovery.md)
 
 #### Multiple Physical Databases
 
