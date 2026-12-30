@@ -8,9 +8,10 @@ metadata:
     "helm.sh/hook-weight": "-201"
     "helm.sh/hook-delete-policy": "before-hook-creation, hook-succeeded"
   labels:
-    app.kubernetes.io/name: {{ .Values.SERVICE_NAME }}
-    deployment.netcracker.com/sessionId: {{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}
-    app.kubernetes.io/part-of: {{ .Values.APPLICATION_NAME | default "dbaas" }}
+    app.kubernetes.io/name: '{{ .Values.SERVICE_NAME }}'
+    app.kubernetes.io/part-of: '{{ .Values.APPLICATION_NAME }}'
+    app.kubernetes.io/managed-by: '{{ .Values.MANAGED_BY }}'
+    deployment.netcracker.com/sessionId: '{{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}'
 subjects:
   - kind: ServiceAccount
     name: {{ .Values.SERVICE_NAME }}-sa
@@ -30,9 +31,10 @@ metadata:
     "helm.sh/hook-weight": "-202"
     "helm.sh/hook-delete-policy": "before-hook-creation, hook-succeeded"
   labels:
-    app.kubernetes.io/name: {{ .Values.SERVICE_NAME }}
-    deployment.netcracker.com/sessionId: {{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}
-    app.kubernetes.io/part-of: {{ .Values.APPLICATION_NAME | default "dbaas" }}
+    app.kubernetes.io/name: '{{ .Values.SERVICE_NAME }}'
+    app.kubernetes.io/part-of: '{{ .Values.APPLICATION_NAME }}'
+    app.kubernetes.io/managed-by: '{{ .Values.MANAGED_BY }}'
+    deployment.netcracker.com/sessionId: '{{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}'
 rules:
   - apiGroups:
       - ""
@@ -43,3 +45,55 @@ rules:
       - get
       - list
       - create
+{{- if eq (toString (.Values.USE_POSTGRES_PORT_FORWARD | default "false")) "true" }}
+{{- $pgNamespace := splitList "." (.Values.POSTGRES_HOST | default "pg-patroni.postgresql") | rest | first }}
+{{- if $pgNamespace }}
+---
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: {{ .Values.SERVICE_NAME }}-prehook-portforward
+  namespace: {{ $pgNamespace }}
+  annotations:
+    "helm.sh/hook": "pre-install,pre-upgrade"
+    "helm.sh/hook-weight": "-201"
+    "helm.sh/hook-delete-policy": "before-hook-creation, hook-succeeded"
+  labels:
+    app.kubernetes.io/name: '{{ .Values.SERVICE_NAME }}'
+    app.kubernetes.io/part-of: '{{ .Values.APPLICATION_NAME }}'
+    app.kubernetes.io/managed-by: '{{ .Values.MANAGED_BY }}'
+    deployment.netcracker.com/sessionId: '{{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}'
+subjects:
+  - kind: ServiceAccount
+    name: {{ .Values.SERVICE_NAME }}-sa
+    namespace: {{ .Values.NAMESPACE }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ .Values.SERVICE_NAME }}-prehook-portforward
+---
+kind: Role
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: {{ .Values.SERVICE_NAME }}-prehook-portforward
+  namespace: {{ $pgNamespace }}
+  annotations:
+    "helm.sh/hook": "pre-install,pre-upgrade"
+    "helm.sh/hook-weight": "-202"
+    "helm.sh/hook-delete-policy": "before-hook-creation, hook-succeeded"
+  labels:
+    app.kubernetes.io/name: '{{ .Values.SERVICE_NAME }}'
+    app.kubernetes.io/part-of: '{{ .Values.APPLICATION_NAME }}'
+    app.kubernetes.io/managed-by: '{{ .Values.MANAGED_BY }}'
+    deployment.netcracker.com/sessionId: '{{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}'
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+      - pods/portforward
+    verbs:
+      - get
+      - create
+{{- end }}
+{{- end }}

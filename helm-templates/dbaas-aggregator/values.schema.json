@@ -23,11 +23,14 @@
       "MEMORY_LIMIT": "904Mi",
       "REPLICA_ROLLING_TIMEOUT_SECONDS": 600,
       "LIVENESS_PROBE_INITIAL_DELAY_SECONDS": 120,
+      "MONITORING_ENABLED": true,
       "REGION_DBAAS": "database",
       "NODE_SELECTOR_DBAAS_KEY": "region",
       "CLOUD_TOPOLOGY_KEY": "kubernetes.io/hostname",
       "DISABLE_DEPRECATED_API": false,
-      "PAAS_VERSION": ""
+      "PAAS_VERSION": "",
+      "CERTIFICATE_BUNDLE_MD5SUM": "d41d8cd98f00b204e9800998ecf8427e",
+      "SSL_SECRET": "defaultsslcertificate"
     }
   ],
   "definitions": {
@@ -591,13 +594,94 @@
     },
     "MONITORING_ENABLED": {
       "$id": "#/properties/MONITORING_ENABLED",
-      "type": "boolean",
+      "$ref": "#/definitions/booleanOrString",
       "title": "The MONITORING_ENABLED schema",
       "description": "Set to true to import dashboards to Grafana and configure integration with Prometheus. Requires Platform System Monitor CRDs to be deployed to target k8s/openshift cluster",
       "examples": [
         true,
         false
       ]
+    },
+    "CERTIFICATE_BUNDLE_MD5SUM": {
+      "$id": "#/properties/CERTIFICATE_BUNDLE_MD5SUM",
+      "type": "string",
+      "title": "The CERTIFICATE_BUNDLE_MD5SUM schema",
+      "examples": [
+        "d41d8cd98f00b204e9800998ecf8427e"
+      ],
+      "internal": true
+    },
+    "SSL_SECRET": {
+      "$id": "#/properties/SSL_SECRET",
+      "type": "string",
+      "title": "The SSL_SECRET schema",
+      "description": "SSL secret name.",
+      "examples": [
+        "defaultsslcertificate"
+      ],
+      "internal": true
+    },
+    "INTERNAL_TLS_ENABLED": {
+      "$id": "#/properties/INTERNAL_TLS_ENABLED",
+      "$ref": "#/definitions/booleanOrString",
+      "title": "The INTERNAL_TLS_ENABLED schema",
+      "description": "Is TLS enabled",
+      "examples": [
+        false
+      ],
+      "internal": true
+    },
+    "EXECUTION_MODE": {
+      "$id": "#/properties/EXECUTION_MODE",
+      "type": "string",
+      "title": "Disaster Recovery execution mode",
+      "description": "The flag allows to set Disaster Recovery execution mode",
+      "examples": [
+        "active"
+      ]
+    },
+    "NC_DIAGNOSTIC_MODE": {
+      "$id": "#/properties/NC_DIAGNOSTIC_MODE",
+      "type": "string",
+      "title": "The NC_DIAGNOSTIC_MODE schema",
+      "description": "Type of CDT diagnostic mode",
+      "examples": [
+        "dev",
+        "prod",
+        "off"
+      ],
+      "internal": true
+    },
+    "NC_DIAGNOSTIC_AGENT_SERVICE": {
+      "$id": "#/properties/NC_DIAGNOSTIC_AGENT_SERVICE",
+      "type": "string",
+      "title": "The NC_DIAGNOSTIC_AGENT_SERVICE schema",
+      "description": "Diagnostic agent location",
+      "examples": [
+        "nc-diagnostic-agent"
+      ],
+      "internal": true
+    },
+    "ISSUER_GROUP": {
+      "$id": "#/properties/ISSUER_GROUP",
+      "type": "string",
+      "title": "The ISSUER_GROUP schema",
+      "description": "Parameter specifies issuer name for TLS certificate",
+      "default": "cert-manager.io"
+    },
+    "ISSUER_KIND": {
+      "$id": "#/properties/ISSUER_KIND",
+      "type": "string",
+      "title": "The ISSUER_KIND schema",
+      "description": "Parameter specifies issuer kind for TLS certificate",
+      "default": "ClusterIssuer"
+    },
+    "CERTIFICATE_FILE_PASSWORD": {
+      "$id": "#/properties/CERTIFICATE_FILE_PASSWORD",
+      "type": "string",
+      "title": "The CERTIFICATE_FILE_PASSWORD schema",
+      "description": "Parameter specifies password for certificate keystore file",
+      "default": "changeit"
     }
   },
   "additionalProperties": true
