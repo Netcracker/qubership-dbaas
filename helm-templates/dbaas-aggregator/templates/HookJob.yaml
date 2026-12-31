@@ -1,4 +1,11 @@
 ---
+{{ $currentScope := . }}
+{{ range $key, $val := .Values.deployDescriptor }}
+{{ if eq $key "validation-dbaas-image" }}
+{{ $_ := set $currentScope.Values "DECLARATIVE_HOOK_IMAGE" $val.full_image_name }}
+{{ end }}
+{{ end }}
+{{- with $currentScope }}
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -11,6 +18,7 @@ metadata:
     app.kubernetes.io/name: "{{ .Values.SERVICE_NAME }}"
     deployment.netcracker.com/sessionId: {{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}
     app.kubernetes.io/part-of: "{{ .Values.APPLICATION_NAME }}"
+    app.kubernetes.io/managed-by: '{{ .Values.MANAGED_BY }}'
 spec:
   backoffLimit: 10
   template:
@@ -43,3 +51,4 @@ spec:
               drop:
                 - ALL
       restartPolicy: Never
+{{- end }}

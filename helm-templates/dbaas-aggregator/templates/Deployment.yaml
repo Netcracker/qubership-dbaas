@@ -9,7 +9,14 @@ metadata:
     labels:
         name: '{{ .Values.SERVICE_NAME }}'
         app.kubernetes.io/name: "{{ .Values.SERVICE_NAME }}"
-        deployment.netcracker.com/sessionId: {{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}
+        app.kubernetes.io/part-of: '{{ .Values.APPLICATION_NAME }}'
+        app.kubernetes.io/managed-by: '{{ .Values.MANAGED_BY }}'
+        app.kubernetes.io/instance: '{{ cat (coalesce .Values.DEPLOYMENT_RESOURCE_NAME .Values.SERVICE_NAME) "-" .Values.NAMESPACE | nospace | trunc 63 | trimSuffix "-" }}'
+        app.kubernetes.io/version: '{{ .Values.ARTIFACT_DESCRIPTOR_VERSION }}'
+        app.kubernetes.io/component: 'backend'
+        app.kubernetes.io/technology: 'java-quarkus'
+        netcracker.cloud/disaster-recovery.manageable: 'true'
+        deployment.netcracker.com/sessionId: '{{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}'
 spec:
     replicas: {{ .Values.REPLICAS | default 1 }}
     strategy:
@@ -25,6 +32,15 @@ spec:
         metadata:
             labels:
                 name: '{{ .Values.SERVICE_NAME }}'
+                app.kubernetes.io/name: '{{ .Values.SERVICE_NAME }}'
+                app.kubernetes.io/part-of: '{{ .Values.APPLICATION_NAME }}'
+                app.kubernetes.io/managed-by: '{{ .Values.MANAGED_BY }}'
+                app.kubernetes.io/instance: '{{ cat (coalesce .Values.DEPLOYMENT_RESOURCE_NAME .Values.SERVICE_NAME) "-" .Values.NAMESPACE | nospace | trunc 63 | trimSuffix "-" }}'
+                app.kubernetes.io/version: '{{ .Values.ARTIFACT_DESCRIPTOR_VERSION }}'
+                app.kubernetes.io/component: 'backend'
+                app.kubernetes.io/technology: 'java-quarkus'
+                netcracker.cloud/disaster-recovery.manageable: 'true'
+                deployment.netcracker.com/sessionId: '{{ .Values.DEPLOYMENT_SESSION_ID | default "unimplemented" }}'
         spec:
             nodeSelector:
                 {{ .Values.NODE_SELECTOR_DBAAS_KEY }}: '{{ .Values.REGION_DBAAS }}'
@@ -59,6 +75,14 @@ spec:
                                 path: SYM_KEY
                             -   key: default-key
                                 path: KS_DEFAULT_KEY
+            {{- if eq (.Values.INTERNAL_TLS_ENABLED | toString | lower) "true" }}
+              - name: tls
+                secret:
+                    secretName: '{{ .Values.SERVICE_NAME }}-tls'
+            {{- end }}
+              - name: '{{ .Values.SSL_SECRET }}'
+                secret:
+                    secretName: '{{ .Values.SSL_SECRET }}'
         {{ if .Values.READONLY_CONTAINER_FILE_SYSTEM_ENABLED }}
             -   name: tmp
                 emptyDir: {}
@@ -75,6 +99,9 @@ spec:
             -   name: secret
                 emptyDir: {}
         {{ end }}
+        {{- if .Values.priorityClassName }}
+            priorityClassName: {{ .Values.priorityClassName }}
+        {{- end }}
             containers:
             -   name: '{{ .Values.SERVICE_NAME }}'
                 image: '{{ .Values.IMAGE_REPOSITORY }}:{{ .Values.TAG }}'
@@ -82,6 +109,13 @@ spec:
                 -   name: dbaas-security-volume
                     mountPath: '{{ .Values.DBAAS_SECURITY_CONFIGURATION_LOCATION }}'
                     readOnly: true
+              {{- if eq (.Values.INTERNAL_TLS_ENABLED | toString | lower) "true" }}
+                -   name: tls
+                    mountPath: '/etc/tls'
+                    readOnly: true
+              {{- end }}
+                -   name: '{{ .Values.SSL_SECRET }}'
+                    mountPath: /tmp/cert/{{ .Values.SSL_SECRET }}
                 -   name: dbaas-global-permissions-configuration-volume
                     mountPath: '{{ .Values.DBAAS_GLOBAL_PERMISSIONS_CONFIGURATION_LOCATION }}'
                     readOnly: true
@@ -105,8 +139,11 @@ spec:
                     mountPath: /etc/secret
             {{ end }}
                 args:
-                - java
+                - /usr/bin/java
                 - '{{ .Values.MEM_ARGS }}'
+              {{- if eq (.Values.INTERNAL_TLS_ENABLED | toString | lower) "true" }}
+                - -Dquarkus.profile=tls
+              {{- end }}
                 - -jar
                 - --add-opens=java.base/java.util.concurrent=ALL-UNNAMED
                 - /app/dbaas-aggregator.jar
@@ -114,13 +151,31 @@ spec:
                 -   name: web
                     containerPort: 8080
                     protocol: TCP
+              {{- if eq (.Values.INTERNAL_TLS_ENABLED | toString | lower) "true" }}
+                -   name: tls
+                    containerPort: 8443
+                    protocol: TCP
+              {{- end }}
                 env:
                 -   name : "DBAAS_SECURITY_CONFIGURATION_SECRET_SHA1SUM"
                     value: {{ $sha1sum }}
+                -   name: CERTIFICATE_BUNDLE_{{ .Values.SSL_SECRET }}_MD5SUM
+                    value: '{{ .Values.CERTIFICATE_BUNDLE_MD5SUM }}'
                 -   name: DBAAS_SECURITY_CONFIGURATION_LOCATION
                     value: '{{ .Values.DBAAS_SECURITY_CONFIGURATION_LOCATION }}'
                 -   name: DBAAS_PREMATURE_REGISTRATION_ADAPTER_ADDRESSES
                     value: '{{ .Values.DBAAS_PREMATURE_REGISTRATION_ADAPTER_ADDRESSES }}'
+                -   name: INTERNAL_TLS_ENABLED
+                    value: '{{ .Values.INTERNAL_TLS_ENABLED }}'
+              {{- if eq (.Values.INTERNAL_TLS_ENABLED | toString | lower) "true" }}
+                -   name: CERTIFICATE_FILE_PASSWORD
+                    valueFrom:
+                        secretKeyRef:
+                            name: 'tls-password-secret'
+                            key: 'tls-password'
+                -   name: CERTIFICATE_FILE_PATH
+                    value: '/etc/tls'
+              {{- end }}
                 -   name: DBAAS_DEFAULT_PHYSICAL_DATABASES_DISABLED
                     value: '{{ .Values.DBAAS_DEFAULT_PHYSICAL_DATABASES_DISABLED }}'
                 -   name: CLOUD_NAMESPACE
@@ -137,6 +192,12 @@ spec:
                     value: '{{ .Values.CLOUD_PUBLIC_HOST }}'
                 -   name: PRODUCTION_MODE
                     value: '{{ .Values.PRODUCTION_MODE }}'
+                -   name: EXECUTION_MODE
+                    value: "{{ .Values.EXECUTION_MODE }}"
+                -   name: NC_DIAGNOSTIC_MODE
+                    value: '{{ .Values.NC_DIAGNOSTIC_MODE }}'
+                -   name: NC_DIAGNOSTIC_AGENT_SERVICE
+                    value: '{{ .Values.NC_DIAGNOSTIC_AGENT_SERVICE }}'
                 -   name: DISABLE_DEPRECATED_API
                     value: '{{ .Values.DISABLE_DEPRECATED_API }}'
                 -   name: DBAAS_LOG_LEVEL
@@ -179,21 +240,22 @@ spec:
                 livenessProbe:
                     httpGet:
                         path: /probes/live
-                        port: web
-                        scheme: HTTP
+                        port: {{ if eq (.Values.INTERNAL_TLS_ENABLED | toString | lower) "true" }} tls {{ else }} web {{ end }}
+                        scheme: {{ if eq (.Values.INTERNAL_TLS_ENABLED | toString | lower) "true" }} HTTPS {{ else }} HTTP {{ end }}
                     initialDelaySeconds: {{ .Values.LIVENESS_PROBE_INITIAL_DELAY_SECONDS }}
                     timeoutSeconds: 15
                 readinessProbe:
                     httpGet:
                         path: /probes/ready
-                        port: web
-                        scheme: HTTP
+                        port: {{ if eq (.Values.INTERNAL_TLS_ENABLED | toString | lower) "true" }} tls {{ else }} web {{ end }}
+                        scheme: {{ if eq (.Values.INTERNAL_TLS_ENABLED | toString | lower) "true" }} HTTPS {{ else }} HTTP {{ end }}
                     initialDelaySeconds: 30
                     timeoutSeconds: 15
                 securityContext:
                     readOnlyRootFilesystem: {{ .Values.READONLY_CONTAINER_FILE_SYSTEM_ENABLED }}
                     runAsNonRoot: true
                 {{ if eq .Values.PAAS_PLATFORM "KUBERNETES" }}
+                    runAsUser: 10001
                     runAsGroup: 10001
                 {{ end }}
                     seccompProfile:
@@ -210,7 +272,7 @@ spec:
               whenUnsatisfiable: {{ $v.whenUnsatisfiable | default "ScheduleAnyway" }}
               labelSelector:
                 matchLabels:
-                  name: "{{ .Values.SERVICE_NAME }}"
+                  name: "{{ $.Values.SERVICE_NAME }}"
 {{- end }}
 {{- else }}
             -   maxSkew: 1
