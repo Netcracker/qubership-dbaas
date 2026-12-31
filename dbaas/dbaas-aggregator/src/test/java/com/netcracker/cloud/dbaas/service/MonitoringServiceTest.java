@@ -1,16 +1,19 @@
 package com.netcracker.cloud.dbaas.service;
 
+import com.netcracker.cloud.dbaas.DatabaseType;
 import com.netcracker.cloud.dbaas.connections.handlers.CassandraConnectionHandler;
 import com.netcracker.cloud.dbaas.connections.handlers.ConnectionHandlerFactory;
+import com.netcracker.cloud.dbaas.dto.role.Role;
 import com.netcracker.cloud.dbaas.entity.pg.Database;
 import com.netcracker.cloud.dbaas.entity.pg.DatabaseRegistry;
-import com.netcracker.cloud.dbaas.dto.role.Role;
 import com.netcracker.cloud.dbaas.monitoring.AdapterHealthStatus;
+import com.netcracker.cloud.dbaas.monitoring.model.DatabaseInfo;
 import com.netcracker.cloud.dbaas.monitoring.model.DatabaseMonitoringEntryStatus;
 import com.netcracker.cloud.dbaas.monitoring.model.DatabasesInfo;
+import com.netcracker.cloud.dbaas.monitoring.model.DatabasesRegistrationInfo;
 import com.netcracker.cloud.dbaas.repositories.dbaas.DatabaseRegistryDbaasRepository;
+import com.netcracker.cloud.dbaas.utils.DatabaseBuilder;
 import lombok.extern.slf4j.Slf4j;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +27,7 @@ import java.util.*;
 
 import static com.netcracker.cloud.dbaas.Constants.ROLE;
 import static com.netcracker.cloud.dbaas.monitoring.AdapterHealthStatus.HEALTH_CHECK_STATUS_UP;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -149,6 +153,72 @@ class MonitoringServiceTest {
         assertEquals(0, databasesStatus.getGlobal().getRegistration().getGhostDatabases().size());
         assertEquals(2, databasesStatus.getGlobal().getRegistration().getLostDatabases().size());
         assertEquals(3, databasesStatus.getGlobal().getRegistration().getTotalDatabases().size());
+    }
+
+    @Test
+    void getDatabaseMonitoringEntryStatus_blankOpenSearchName_usesResourcePrefixAsDatabaseName() {
+        String resourcePrefix = "resourcePrefix";
+        DatabaseRegistry registry = blankNamedOpenSearchRegistry(resourcePrefix);
+        when(databaseRegistryDbaasRepository.findAllDatabasesAnyLogTypeFromCache()).thenReturn(List.of(registry));
+
+        List<DatabaseMonitoringEntryStatus> entries = monitoringService.getDatabaseMonitoringEntryStatus();
+
+        assertEquals(resourcePrefix, entries.get(0).getDatabaseName());
+    }
+
+    @Test
+    void getDatabasesStatus_blankOpenSearchName_matchesAdapterDatabaseByResourcePrefix() {
+        String resourcePrefix = "resourcePrefix";
+        DbaasAdapter adapter = Mockito.mock(DbaasAdapterRESTClientV2.class);
+        when(adapter.isDisabled()).thenReturn(false);
+        when(adapter.identifier()).thenReturn("id");
+        when(adapter.type()).thenReturn(DatabaseType.OPENSEARCH.toString());
+        when(adapter.getDatabases()).thenReturn(Set.of(resourcePrefix));
+        when(physicalDatabasesService.getAllAdapters()).thenReturn(List.of(adapter));
+        when(databaseRegistryDbaasRepository.findAllInternalDatabases())
+                .thenReturn(List.of(blankNamedOpenSearchRegistry(resourcePrefix)));
+
+        DatabasesInfo databasesStatus = monitoringService.getDatabasesStatus();
+
+        DatabasesRegistrationInfo global = databasesStatus.getGlobal().getRegistration();
+        DatabasesRegistrationInfo perAdapter = databasesStatus.getPerAdapters().get(0).getRegistration();
+        assertAll(
+                () -> assertEquals(List.of(), global.getLostDatabases(), "global lost"),
+                () -> assertEquals(List.of(), global.getGhostDatabases(), "global ghost"),
+                () -> assertEquals(List.of(), perAdapter.getLostDatabases(), "per-adapter lost"),
+                () -> assertEquals(List.of(), perAdapter.getGhostDatabases(), "per-adapter ghost"));
+    }
+
+    @Test
+    void getDatabasesStatus_blankOpenSearchNameMarkedForDrop_reportsResourcePrefixAsDeleting() {
+        String resourcePrefix = "resourcePrefix";
+        DbaasAdapter adapter = Mockito.mock(DbaasAdapterRESTClientV2.class);
+        when(adapter.isDisabled()).thenReturn(false);
+        when(adapter.identifier()).thenReturn("id");
+        when(adapter.type()).thenReturn(DatabaseType.OPENSEARCH.toString());
+        when(adapter.getDatabases()).thenReturn(Set.of());
+        when(physicalDatabasesService.getAllAdapters()).thenReturn(List.of(adapter));
+        DatabaseRegistry registry = blankNamedOpenSearchRegistry(resourcePrefix);
+        registry.setMarkedForDrop(true);
+        when(databaseRegistryDbaasRepository.findAllInternalDatabases()).thenReturn(List.of(registry));
+
+        DatabasesInfo databasesStatus = monitoringService.getDatabasesStatus();
+
+        assertAll(
+                () -> assertEquals(List.of(new DatabaseInfo(resourcePrefix)),
+                        databasesStatus.getGlobal().getDeletingDatabases(), "global deleting"),
+                () -> assertEquals(List.of(new DatabaseInfo(resourcePrefix)),
+                        databasesStatus.getPerAdapters().getFirst().getDeletingDatabases(), "per-adapter deleting"));
+    }
+
+    private static DatabaseRegistry blankNamedOpenSearchRegistry(String resourcePrefix) {
+        return new DatabaseBuilder()
+                .type(DatabaseType.OPENSEARCH.toString())
+                .name("")
+                .connectionProperties(List.of(Map.of("resourcePrefix", resourcePrefix)))
+                .registry()
+                .build()
+                .getDatabaseRegistry().getFirst();
     }
 
     @Test

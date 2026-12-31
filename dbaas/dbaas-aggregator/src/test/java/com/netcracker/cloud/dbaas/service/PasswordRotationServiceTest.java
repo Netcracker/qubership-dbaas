@@ -1,5 +1,6 @@
 package com.netcracker.cloud.dbaas.service;
 
+import com.netcracker.cloud.dbaas.DatabaseType;
 import com.netcracker.cloud.dbaas.dto.EnsuredUser;
 import com.netcracker.cloud.dbaas.dto.PasswordChangeResponse;
 import com.netcracker.cloud.dbaas.dto.role.Role;
@@ -361,6 +362,40 @@ class PasswordRotationServiceTest {
         Mockito.when(databaseRegistryDbaasRepository.getDatabaseByClassifierAndType(classifier, PG_TYPE)).thenReturn(Optional.of(database.getDatabaseRegistry().get(0)));
 
         adapterSupportUsers(TEST_NS, PG_TYPE, connection, classifier, database);
+    }
+
+    @Test
+    void testChangeUserPassword_blankOpenSearchName_usesResourcePrefixAsDbName() {
+        String resourcePrefix = "resourcePrefix";
+        DatabaseRegistry registry = new DatabaseBuilder()
+                .type(DatabaseType.OPENSEARCH.toString())
+                .name("")
+                .connectionProperties(List.of(Map.of(
+                        "username", ADMIN_USER_NAME,
+                        ROLE, Role.ADMIN.toString(),
+                        "resourcePrefix", resourcePrefix)))
+                .registry()
+                .build()
+                .getDatabaseRegistry().getFirst();
+
+        String type = registry.getType();
+        DbaasAdapter adapter = Mockito.spy(createAdapter("adapter-address", type, mock(DbaasAdapterRestClientV2.class),
+                POSTGRES_ADAPTER_ID, mock(AdapterActionTrackerClient.class)));
+        when(physicalDatabasesService.getAllAdapters()).thenReturn(List.of(adapter));
+        doReturn(true).when(adapter).isUsersSupported();
+        doReturn(createEnsureUser(new HashMap<>(Map.of(
+                "username", ADMIN_USER_NAME,
+                "password", "new-password",
+                ROLE, Role.ADMIN.toString()))))
+                .when(adapter).ensureUser(any(), any(), any(), any());
+        when(logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository()).thenReturn(databaseRegistryDbaasRepository);
+        when(databaseRegistryDbaasRepository.getDatabaseByClassifierAndType(registry.getClassifier(), type))
+                .thenReturn(Optional.of(registry));
+
+        passwordRotationService.changeUserPassword(
+                createPasswordChangeRequest(registry.getClassifier(), type), TEST_NS, Role.ADMIN.toString());
+
+        verify(adapter).ensureUser(eq(ADMIN_USER_NAME), isNull(), eq(resourcePrefix), eq(Role.ADMIN.toString()));
     }
 
     // ---------------------------------------------------------------------------

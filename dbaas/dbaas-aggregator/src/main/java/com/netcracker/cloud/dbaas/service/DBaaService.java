@@ -192,6 +192,7 @@ public class DBaaService {
         String updatedDbName = updateConnectionPropertiesRequest.getDbName();
         List<DbResource> updatedResources = updateConnectionPropertiesRequest.getResources();
         String role = (String) updateConnectionPropertiesRequest.getConnectionProperties().get(ROLE);
+        String currentDbName = getDatabaseName(databaseRegistry);
         encryption.deletePassword(databaseRegistry.getDatabase(), role);
         List<Map<String, Object>> updatedConnectionProperties = ConnectionPropertiesUtils.replaceConnectionProperties(role,
                 databaseRegistry.getConnectionProperties(), updateConnectionPropertiesRequest.getConnectionProperties());
@@ -210,9 +211,8 @@ public class DBaaService {
             databaseRegistry.setAdapterId(adapterId);
         }
         if (updatedDbName != null && !updatedDbName.isEmpty()) {
-            DatabaseRegistry finalDatabase = databaseRegistry;
             boolean isDbNameProvidedInOldResources = databaseRegistry.getResources().stream()
-                    .anyMatch(dbResource -> dbResource.getName().equals(finalDatabase.getName()));
+                    .anyMatch(dbResource -> dbResource.getName().equals(currentDbName));
             if (updatedResources != null && !updatedResources.isEmpty()) {
                 boolean isDbNameProvidedInUpdatedResources = updatedResources.stream()
                         .anyMatch(dbResource -> (dbResource.getName().equals(updatedDbName)));
@@ -299,7 +299,7 @@ public class DBaaService {
         if (!databaseRegistry.isExternallyManageable()) {
             throw new DBCreateValidationException(Source.builder().pointer("/externallyManageable").build(),
                     String.format("Unable to save database %s as external manageable, because 'externallyManageable' flag has value %s",
-                            databaseRegistry.getName(), databaseRegistry.isExternallyManageable()));
+                            getDatabaseName(databaseRegistry), databaseRegistry.isExternallyManageable()));
         }
         encryption.encryptPassword(databaseRegistry.getDatabase());
         DatabaseRegistry savedDatabase = logicalDbDbaasRepository.getDatabaseRegistryDbaasRepository().saveExternalDatabase(databaseRegistry);
